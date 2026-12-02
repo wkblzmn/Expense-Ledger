@@ -4,6 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Expense Ledger — Personal Recordbook</title>
+  <meta name="description" content="Personal expense recordbook synced with Neon PostgreSQL." />
+  <meta name="theme-color" content="#8B1A1A" />
+
+  <!-- Favicons & App Icons -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <!-- Open Graph & Social Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Expense Ledger — Personal Recordbook" />
+  <meta property="og:description" content="A clean, personal expense recordbook synced to Neon PostgreSQL." />
+  <meta property="og:image" content="/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Expense Ledger — Personal Recordbook" />
+  <meta name="twitter:description" content="A clean, personal expense recordbook synced to Neon PostgreSQL." />
+  <meta name="twitter:image" content="/og-image.png" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -70,10 +89,8 @@
 
   <!-- Initial Boot Loader -->
   <div id="bootScreen" class="min-h-screen flex items-center justify-center p-4">
-    <div class="text-center space-y-2">
-      <div class="w-9 h-9 mx-auto rounded bg-maroon text-white flex items-center justify-center font-mono text-base font-semibold select-none">
-        ৳
-      </div>
+    <div class="text-center space-y-2.5">
+      <img src="/favicon.svg" alt="Expense Ledger" class="w-10 h-10 mx-auto rounded-lg shadow-sm select-none" />
       <p class="text-xs text-slateink">Opening Expense Ledger...</p>
     </div>
   </div>
@@ -82,9 +99,7 @@
   <div id="lockScreen" class="hidden min-h-screen flex items-center justify-center p-4">
     <div class="bg-surface border border-borderline rounded-lg max-w-sm w-full p-6 shadow-[0_2px_8px_rgba(28,25,23,0.05)]">
       <div class="flex items-center gap-2.5 mb-4">
-        <div class="w-8 h-8 rounded bg-maroon text-white flex items-center justify-center font-mono text-sm font-semibold select-none">
-          ৳
-        </div>
+        <img src="/favicon.svg" alt="Expense Ledger" class="w-9 h-9 rounded-lg shadow-xs select-none" />
         <div>
           <h1 class="text-base font-semibold tracking-tight text-ink leading-tight">Expense Ledger</h1>
           <p class="text-xs text-slateink">Personal Recordbook</p>
@@ -139,9 +154,7 @@
       <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
         <!-- Brand / Title -->
         <div class="flex items-center gap-2.5">
-          <div id="brandSymbol" class="w-7 h-7 rounded bg-maroon text-white flex items-center justify-center font-mono text-sm font-semibold select-none">
-            ৳
-          </div>
+          <img src="/favicon.svg" alt="Expense Ledger" class="w-7 h-7 rounded-md shadow-xs select-none" />
           <h1 class="text-base sm:text-lg font-semibold tracking-tight text-ink">Expense Ledger</h1>
         </div>
 
@@ -660,7 +673,6 @@
       unlockSubmitBtn: document.getElementById('unlockSubmitBtn'),
       appShell: document.getElementById('appShell'),
 
-      brandSymbol: document.getElementById('brandSymbol'),
       currencySelect: document.getElementById('currencySelect'),
       syncBadge: document.getElementById('syncBadge'),
       syncDot: document.getElementById('syncDot'),
@@ -888,8 +900,6 @@
     }
 
     function renderAll() {
-      // Brand currency emblem
-      els.brandSymbol.textContent = CURRENCY_SYMBOLS[state.currency] || '৳';
       els.currencySelect.value = state.currency;
 
       // 1. Month Header

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9A2020" />
+      <stop offset="100%" stop-color="#691212" />
+    </linearGradient>
+  </defs>
+  <!-- Rounded squircle tile with subtle warm rim so it stands out cleanly on dark tabs -->
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="url(#bg)" stroke="#FAF8F5" stroke-opacity="0.22" stroke-width="2" />
+
+  <!-- Ledger book body -->
+  <path
+    d="M20.5 13H47.5V45.5H20.5C18.3 45.5 16.5 47.1 16.5 49.2V17C16.5 14.8 18.3 13 20.5 13Z"
+    fill="#FAF8F5"
+  />
+  <!-- Bottom curved spine & lower cover -->
+  <path
+    d="M16.5 47.5C16.5 50.3 18.7 52.5 21.5 52.5H47.5V49.5H21.5C20.2 49.5 19.2 48.6 19.2 47.4C19.2 46.2 20.2 45.3 21.5 45.3H47.5V43.5H20.5C18.3 43.5 16.5 45.3 16.5 47.5Z"
+    fill="#FAF8F5"
+  />
+  <!-- Spine accent line -->
+  <rect x="21.5" y="16.5" width="2.5" height="25.5" rx="1" fill="#7D1717" />
+
+  <!-- Three ruled ledger lines -->
+  <rect x="28" y="21.5" width="14.5" height="2.8" rx="1.2" fill="#7D1717" />
+  <rect x="28" y="27.5" width="14.5" height="2.8" rx="1.2" fill="#7D1717" />
+  <rect x="28" y="33.5" width="14.5" height="2.8" rx="1.2" fill="#7D1717" />
+
+  <!-- Antique gold bookmark ribbon -->
+  <path d="M24 47.5H31V57.5L27.5 54.5L24 57.5V47.5Z" fill="#D4A359" />
+</svg>
