@@ -68,340 +68,407 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Top Compact Header -->
-  <header class="bg-surface border-b border-borderline sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-      <!-- Brand / Title -->
-      <div class="flex items-center gap-2.5">
-        <div class="w-7 h-7 rounded bg-maroon text-white flex items-center justify-center font-mono text-sm font-semibold select-none">
+  <!-- Initial Boot Loader -->
+  <div id="bootScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="text-center space-y-2">
+      <div class="w-9 h-9 mx-auto rounded bg-maroon text-white flex items-center justify-center font-mono text-base font-semibold select-none">
+        ৳
+      </div>
+      <p class="text-xs text-slateink">Opening Expense Ledger...</p>
+    </div>
+  </div>
+
+  <!-- Passcode Lock Screen -->
+  <div id="lockScreen" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="bg-surface border border-borderline rounded-lg max-w-sm w-full p-6 shadow-[0_2px_8px_rgba(28,25,23,0.05)]">
+      <div class="flex items-center gap-2.5 mb-4">
+        <div class="w-8 h-8 rounded bg-maroon text-white flex items-center justify-center font-mono text-sm font-semibold select-none">
           ৳
         </div>
-        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-ink">Expense Ledger</h1>
+        <div>
+          <h1 class="text-base font-semibold tracking-tight text-ink leading-tight">Expense Ledger</h1>
+          <p class="text-xs text-slateink">Personal Recordbook</p>
+        </div>
       </div>
 
-      <!-- Right Controls: Currency, Sync Status, Account -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Currency Switcher -->
-        <select
-          id="currencySelect"
-          aria-label="Select Currency"
-          class="text-xs sm:text-sm font-medium bg-paper border border-borderline rounded-md px-2 py-1.5 text-ink cursor-pointer hover:border-slateink/50 transition-colors"
-        >
-          <option value="BDT">৳ BDT</option>
-          <option value="USD">$ USD</option>
-          <option value="EUR">€ EUR</option>
-          <option value="GBP">£ GBP</option>
-        </select>
+      <p id="lockSubtitle" class="text-xs text-slateink leading-relaxed mb-4">
+        Enter your passcode to unlock and sync with your Neon database.
+      </p>
 
-        <!-- Sync Status Pill -->
-        <div id="syncBadge" class="hidden sm:flex items-center gap-1.5 text-xs text-slateink bg-paper border border-borderline rounded-md px-2.5 py-1.5">
-          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-          <span id="syncText">Connecting...</span>
-        </div>
-
-        <!-- Account / Session Info Button -->
-        <button
-          id="accountBtn"
-          type="button"
-          class="text-xs font-medium text-slateink hover:text-ink bg-paper border border-borderline rounded-md px-2.5 py-1.5 transition-colors flex items-center gap-1.5"
-          title="Cloud Account Info"
-        >
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-          </svg>
-          <span class="hidden sm:inline">Account</span>
-        </button>
+      <div id="lockError" class="hidden mb-3 text-xs text-maroon bg-maroon-soft border border-maroon/20 rounded-md px-3 py-2">
       </div>
-    </div>
-  </header>
 
-  <!-- Main Ledger Container -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-
-    <!-- Month Navigation & Summary Card -->
-    <section class="bg-surface border border-borderline rounded-lg p-5 sm:p-6 shadow-[0_1px_2px_rgba(28,25,23,0.03)]">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-borderline">
-        <!-- Month Selector -->
-        <div class="flex items-center gap-2">
-          <button
-            id="prevMonthBtn"
-            type="button"
-            aria-label="Previous Month"
-            class="p-2 rounded-md border border-borderline bg-paper hover:bg-borderline/40 text-ink transition-colors"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-
-          <h2 id="currentMonthLabel" class="text-lg sm:text-xl font-semibold tracking-tight text-ink min-w-[160px] text-center">
-            December 2026
-          </h2>
-
-          <button
-            id="nextMonthBtn"
-            type="button"
-            aria-label="Next Month"
-            class="p-2 rounded-md border border-borderline bg-paper hover:bg-borderline/40 text-ink transition-colors"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-
-          <button
-            id="todayBtn"
-            type="button"
-            class="hidden ml-1 text-xs font-medium text-maroon hover:text-maroon-hover bg-maroon-soft px-2.5 py-1.5 rounded-md transition-colors"
-          >
-            Today
-          </button>
-        </div>
-
-        <!-- Monthly Total -->
-        <div class="sm:text-right">
-          <div class="text-xs font-medium uppercase tracking-wider text-slateink mb-0.5">Total Spent</div>
-          <div id="monthlyTotalDisplay" class="text-3xl sm:text-4xl font-semibold font-mono tabular-nums tracking-tight text-ink">
-            ৳ 0
+      <form id="unlockForm" class="space-y-3">
+        <div>
+          <label for="passcodeInput" class="block text-xs font-medium text-slateink mb-1">Passcode</label>
+          <div class="relative">
+            <input
+              id="passcodeInput"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="Enter passcode"
+              class="w-full pl-3 pr-14 py-2.5 text-sm bg-paper border border-borderline rounded-md text-ink placeholder:text-slateink/70"
+            />
+            <button
+              id="togglePasscodeBtn"
+              type="button"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slateink hover:text-ink px-1.5 py-0.5"
+            >
+              Show
+            </button>
           </div>
         </div>
+
+        <button
+          id="unlockSubmitBtn"
+          type="submit"
+          class="w-full py-2.5 px-4 bg-maroon hover:bg-maroon-hover disabled:opacity-60 text-white text-sm font-medium rounded-md transition-colors shadow-sm"
+        >
+          Unlock Ledger
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Authenticated Application Shell -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+
+    <!-- Top Compact Header -->
+    <header class="bg-surface border-b border-borderline sticky top-0 z-30">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+        <!-- Brand / Title -->
+        <div class="flex items-center gap-2.5">
+          <div id="brandSymbol" class="w-7 h-7 rounded bg-maroon text-white flex items-center justify-center font-mono text-sm font-semibold select-none">
+            ৳
+          </div>
+          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-ink">Expense Ledger</h1>
+        </div>
+
+        <!-- Right Controls: Currency, Sync Status, Account -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Currency Switcher -->
+          <select
+            id="currencySelect"
+            aria-label="Select Currency"
+            class="text-xs sm:text-sm font-medium bg-paper border border-borderline rounded-md px-2 py-1.5 text-ink cursor-pointer hover:border-slateink/50 transition-colors"
+          >
+            <option value="BDT">৳ BDT</option>
+            <option value="USD">$ USD</option>
+            <option value="EUR">€ EUR</option>
+            <option value="GBP">£ GBP</option>
+          </select>
+
+          <!-- Sync Status Pill -->
+          <div id="syncBadge" class="hidden sm:flex items-center gap-1.5 text-xs text-slateink bg-paper border border-borderline rounded-md px-2.5 py-1.5">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="syncText">Connecting...</span>
+          </div>
+
+          <!-- Sync & Lock Info Button -->
+          <button
+            id="accountBtn"
+            type="button"
+            class="text-xs font-medium text-slateink hover:text-ink bg-paper border border-borderline rounded-md px-2.5 py-1.5 transition-colors flex items-center gap-1.5"
+            title="Sync & Lock"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span class="hidden sm:inline">Sync &amp; Lock</span>
+          </button>
+        </div>
       </div>
+    </header>
 
-      <!-- Compact Summary Row: Entries, Daily Avg, Monthly Budget -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 text-sm">
-        <div class="flex sm:flex-col justify-between sm:justify-start">
-          <span class="text-xs text-slateink uppercase tracking-wider">Entries</span>
-          <span id="entryCountDisplay" class="font-mono tabular-nums font-medium text-ink sm:mt-0.5">0</span>
-        </div>
+    <!-- Main Ledger Container -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
 
-        <div class="flex sm:flex-col justify-between sm:justify-start">
-          <span class="text-xs text-slateink uppercase tracking-wider">Daily Average</span>
-          <span id="dailyAvgDisplay" class="font-mono tabular-nums font-medium text-ink sm:mt-0.5">৳ 0</span>
-        </div>
-
-        <div class="flex sm:flex-col justify-between sm:justify-start">
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs text-slateink uppercase tracking-wider">Monthly Limit</span>
+      <!-- Month Navigation & Summary Card -->
+      <section class="bg-surface border border-borderline rounded-lg p-5 sm:p-6 shadow-[0_1px_2px_rgba(28,25,23,0.03)]">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-borderline">
+          <!-- Month Selector -->
+          <div class="flex items-center gap-2">
             <button
-              id="editBudgetBtn"
+              id="prevMonthBtn"
               type="button"
-              class="text-xs text-maroon hover:underline font-medium"
+              aria-label="Previous Month"
+              class="p-2 rounded-md border border-borderline bg-paper hover:bg-borderline/40 text-ink transition-colors"
             >
-              Set
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+
+            <h2 id="currentMonthLabel" class="text-lg sm:text-xl font-semibold tracking-tight text-ink min-w-[160px] text-center">
+              December 2026
+            </h2>
+
+            <button
+              id="nextMonthBtn"
+              type="button"
+              aria-label="Next Month"
+              class="p-2 rounded-md border border-borderline bg-paper hover:bg-borderline/40 text-ink transition-colors"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+
+            <button
+              id="todayBtn"
+              type="button"
+              class="hidden ml-1 text-xs font-medium text-maroon hover:text-maroon-hover bg-maroon-soft px-2.5 py-1.5 rounded-md transition-colors"
+            >
+              Today
             </button>
           </div>
 
-          <!-- Budget Display -->
-          <div id="budgetDisplayWrap" class="font-mono tabular-nums font-medium text-ink sm:mt-0.5 flex items-center gap-2">
-            <span id="budgetStatusText" class="text-slateink font-sans text-xs">Not set</span>
+          <!-- Monthly Total -->
+          <div class="sm:text-right">
+            <div class="text-xs font-medium uppercase tracking-wider text-slateink mb-0.5">Total Spent</div>
+            <div id="monthlyTotalDisplay" class="text-3xl sm:text-4xl font-semibold font-mono tabular-nums tracking-tight text-ink">
+              ৳ 0
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact Summary Row: Entries, Daily Avg, Monthly Budget -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 text-sm">
+          <div class="flex sm:flex-col justify-between sm:justify-start">
+            <span class="text-xs text-slateink uppercase tracking-wider">Entries</span>
+            <span id="entryCountDisplay" class="font-mono tabular-nums font-medium text-ink sm:mt-0.5">0</span>
           </div>
 
-          <!-- Inline Budget Input (hidden by default) -->
-          <form id="budgetForm" class="hidden flex items-center gap-1.5 mt-1">
-            <input
-              id="budgetInput"
-              type="number"
-              min="0"
-              step="any"
-              placeholder="e.g. 25000"
-              class="w-28 text-xs font-mono tabular-nums px-2 py-1 border border-borderline rounded bg-paper text-ink"
-            />
+          <div class="flex sm:flex-col justify-between sm:justify-start">
+            <span class="text-xs text-slateink uppercase tracking-wider">Daily Average</span>
+            <span id="dailyAvgDisplay" class="font-mono tabular-nums font-medium text-ink sm:mt-0.5">৳ 0</span>
+          </div>
+
+          <div class="flex sm:flex-col justify-between sm:justify-start">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs text-slateink uppercase tracking-wider">Monthly Limit</span>
+              <button
+                id="editBudgetBtn"
+                type="button"
+                class="text-xs text-maroon hover:underline font-medium"
+              >
+                Set
+              </button>
+            </div>
+
+            <!-- Budget Display -->
+            <div id="budgetDisplayWrap" class="font-mono tabular-nums font-medium text-ink sm:mt-0.5 flex items-center gap-2">
+              <span id="budgetStatusText" class="text-slateink font-sans text-xs">Not set</span>
+            </div>
+
+            <!-- Inline Budget Input (hidden by default) -->
+            <form id="budgetForm" class="hidden flex items-center gap-1.5 mt-1">
+              <input
+                id="budgetInput"
+                type="number"
+                min="0"
+                step="any"
+                placeholder="e.g. 25000"
+                class="w-28 text-xs font-mono tabular-nums px-2 py-1 border border-borderline rounded bg-paper text-ink"
+              />
+              <button
+                type="submit"
+                class="text-xs bg-maroon hover:bg-maroon-hover text-white px-2.5 py-1 rounded font-medium transition-colors"
+              >
+                Save
+              </button>
+              <button
+                id="cancelBudgetBtn"
+                type="button"
+                class="text-xs text-slateink hover:text-ink px-1.5 py-1"
+              >
+                Cancel
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Fast Quick-Add Entry Bar -->
+      <section class="bg-surface border border-borderline rounded-lg p-4 sm:p-5 shadow-[0_1px_2px_rgba(28,25,23,0.03)]">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slateink mb-3">New Entry</div>
+        <form id="addExpenseForm" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <!-- Description -->
+            <div class="sm:col-span-5">
+              <label for="descInput" class="sr-only">What did you spend on?</label>
+              <input
+                id="descInput"
+                type="text"
+                required
+                autocomplete="off"
+                placeholder="What did you spend on? (e.g., Lunch, Rickshaw)"
+                class="w-full px-3 py-2.5 text-sm bg-paper border border-borderline rounded-md text-ink placeholder:text-slateink/70"
+              />
+            </div>
+
+            <!-- Amount -->
+            <div class="sm:col-span-2">
+              <label for="amountInput" class="sr-only">Amount</label>
+              <input
+                id="amountInput"
+                type="number"
+                required
+                min="0.01"
+                step="any"
+                placeholder="Amount"
+                class="w-full px-3 py-2.5 text-sm font-mono tabular-nums bg-paper border border-borderline rounded-md text-ink placeholder:text-slateink/70 placeholder:font-sans"
+              />
+            </div>
+
+            <!-- Category -->
+            <div class="sm:col-span-3">
+              <label for="categoryInput" class="sr-only">Category</label>
+              <select
+                id="categoryInput"
+                class="w-full px-3 py-2.5 text-sm bg-paper border border-borderline rounded-md text-ink cursor-pointer"
+              >
+                <option value="Food">Food</option>
+                <option value="Groceries">Groceries</option>
+                <option value="Transport">Transport</option>
+                <option value="Rent & Bills">Rent & Bills</option>
+                <option value="Health & Gym">Health & Gym</option>
+                <option value="Tech & Subs">Tech & Subs</option>
+                <option value="Personal">Personal</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <!-- Date -->
+            <div class="sm:col-span-2">
+              <label for="dateInput" class="sr-only">Date</label>
+              <input
+                id="dateInput"
+                type="date"
+                required
+                class="w-full px-2.5 py-2.5 text-sm font-mono bg-paper border border-borderline rounded-md text-ink"
+              />
+            </div>
+          </div>
+
+          <!-- Second Row: Optional Note + Add Button -->
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="flex-1">
+              <label for="noteInput" class="sr-only">Optional Note</label>
+              <input
+                id="noteInput"
+                type="text"
+                autocomplete="off"
+                placeholder="Optional note (e.g., paid via bKash, shared with friends)"
+                class="w-full px-3 py-2 text-sm bg-paper border border-borderline rounded-md text-ink placeholder:text-slateink/60"
+              />
+            </div>
             <button
               type="submit"
-              class="text-xs bg-maroon hover:bg-maroon-hover text-white px-2.5 py-1 rounded font-medium transition-colors"
+              id="addEntryBtn"
+              class="px-5 py-2.5 sm:py-2 bg-maroon hover:bg-maroon-hover disabled:opacity-60 text-white text-sm font-medium rounded-md transition-colors whitespace-nowrap flex items-center justify-center gap-1.5 shadow-sm"
             >
-              Save
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              Add Entry
             </button>
-            <button
-              id="cancelBudgetBtn"
-              type="button"
-              class="text-xs text-slateink hover:text-ink px-1.5 py-1"
-            >
-              Cancel
-            </button>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- Fast Quick-Add Entry Bar -->
-    <section class="bg-surface border border-borderline rounded-lg p-4 sm:p-5 shadow-[0_1px_2px_rgba(28,25,23,0.03)]">
-      <div class="text-xs font-semibold uppercase tracking-wider text-slateink mb-3">New Entry</div>
-      <form id="addExpenseForm" class="space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <!-- Description -->
-          <div class="sm:col-span-5">
-            <label for="descInput" class="sr-only">What did you spend on?</label>
-            <input
-              id="descInput"
-              type="text"
-              required
-              autocomplete="off"
-              placeholder="What did you spend on? (e.g., Lunch, Rickshaw)"
-              class="w-full px-3 py-2.5 text-sm bg-paper border border-borderline rounded-md text-ink placeholder:text-slateink/70"
-            />
           </div>
+        </form>
+      </section>
 
-          <!-- Amount -->
-          <div class="sm:col-span-2">
-            <label for="amountInput" class="sr-only">Amount</label>
-            <input
-              id="amountInput"
-              type="number"
-              required
-              min="0.01"
-              step="any"
-              placeholder="Amount"
-              class="w-full px-3 py-2.5 text-sm font-mono tabular-nums bg-paper border border-borderline rounded-md text-ink placeholder:text-slateink/70 placeholder:font-sans"
-            />
-          </div>
-
-          <!-- Category -->
-          <div class="sm:col-span-3">
-            <label for="categoryInput" class="sr-only">Category</label>
-            <select
-              id="categoryInput"
-              class="w-full px-3 py-2.5 text-sm bg-paper border border-borderline rounded-md text-ink cursor-pointer"
-            >
-              <option value="Food">Food</option>
-              <option value="Groceries">Groceries</option>
-              <option value="Transport">Transport</option>
-              <option value="Rent & Bills">Rent & Bills</option>
-              <option value="Health & Gym">Health & Gym</option>
-              <option value="Tech & Subs">Tech & Subs</option>
-              <option value="Personal">Personal</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-
-          <!-- Date -->
-          <div class="sm:col-span-2">
-            <label for="dateInput" class="sr-only">Date</label>
-            <input
-              id="dateInput"
-              type="date"
-              required
-              class="w-full px-2.5 py-2.5 text-sm font-mono bg-paper border border-borderline rounded-md text-ink"
-            />
-          </div>
-        </div>
-
-        <!-- Second Row: Optional Note + Add Button -->
-        <div class="flex flex-col sm:flex-row gap-3">
-          <div class="flex-1">
-            <label for="noteInput" class="sr-only">Optional Note</label>
-            <input
-              id="noteInput"
-              type="text"
-              autocomplete="off"
-              placeholder="Optional note (e.g., paid via bKash, shared with friends)"
-              class="w-full px-3 py-2 text-sm bg-paper border border-borderline rounded-md text-ink placeholder:text-slateink/60"
-            />
-          </div>
+      <!-- Minimal Category Totals Strip (hidden when empty) -->
+      <section id="categorySummarySection" class="hidden bg-surface border border-borderline rounded-lg px-4 py-3 shadow-[0_1px_2px_rgba(28,25,23,0.03)]">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slateink">Category Breakdown</span>
           <button
-            type="submit"
-            id="addEntryBtn"
-            class="px-5 py-2.5 sm:py-2 bg-maroon hover:bg-maroon-hover text-white text-sm font-medium rounded-md transition-colors whitespace-nowrap flex items-center justify-center gap-1.5 shadow-sm"
+            id="exportCsvBtn"
+            type="button"
+            class="text-xs font-medium text-maroon hover:text-maroon-hover flex items-center gap-1 transition-colors"
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
-            Add Entry
+            Export CSV
           </button>
         </div>
-      </form>
-    </section>
-
-    <!-- Minimal Category Totals Strip (hidden when empty) -->
-    <section id="categorySummarySection" class="hidden bg-surface border border-borderline rounded-lg px-4 py-3 shadow-[0_1px_2px_rgba(28,25,23,0.03)]">
-      <div class="flex items-center justify-between gap-2 mb-2">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slateink">Category Breakdown</span>
-        <button
-          id="exportCsvBtn"
-          type="button"
-          class="text-xs font-medium text-maroon hover:text-maroon-hover flex items-center gap-1 transition-colors"
-        >
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          Export CSV
-        </button>
-      </div>
-      <div id="categoryTotalsStrip" class="flex flex-wrap gap-2">
-        <!-- Populated dynamically -->
-      </div>
-    </section>
-
-    <!-- The Recordbook Ledger -->
-    <section class="bg-surface border border-borderline rounded-lg shadow-[0_1px_2px_rgba(28,25,23,0.03)] overflow-hidden">
-      <!-- Filter & Search Bar -->
-      <div class="p-4 border-b border-borderline space-y-3 bg-paper/40">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <!-- Search Box -->
-          <div class="relative flex-1 max-w-sm">
-            <svg class="w-4 h-4 text-slateink absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <input
-              id="searchInput"
-              type="text"
-              placeholder="Search description or note..."
-              class="w-full pl-9 pr-3 py-1.5 text-sm bg-surface border border-borderline rounded-md text-ink placeholder:text-slateink/70"
-            />
-          </div>
-
-          <!-- Sort Selector -->
-          <div class="flex items-center gap-2 text-xs text-slateink">
-            <span>Sort:</span>
-            <select
-              id="sortSelect"
-              class="bg-surface border border-borderline rounded-md px-2.5 py-1.5 text-xs font-medium text-ink cursor-pointer"
-            >
-              <option value="date-desc">Newest First</option>
-              <option value="date-asc">Oldest First</option>
-              <option value="amount-desc">Highest Amount</option>
-              <option value="amount-asc">Lowest Amount</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Category Filter Pills -->
-        <div id="categoryFilterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <div id="categoryTotalsStrip" class="flex flex-wrap gap-2">
           <!-- Populated dynamically -->
         </div>
-      </div>
+      </section>
 
-      <!-- Ledger Table (Desktop) & List (Mobile) -->
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="border-b border-borderline bg-paper/60 text-[11px] font-semibold uppercase tracking-wider text-slateink">
-              <th class="py-2.5 pl-4 pr-3 w-28">Date</th>
-              <th class="py-2.5 px-3">Description</th>
-              <th class="py-2.5 px-3 hidden sm:table-cell w-36">Category</th>
-              <th class="py-2.5 px-3 text-right w-32">Amount</th>
-              <th class="py-2.5 pl-2 pr-4 text-right w-20">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="ledgerBody" class="divide-y divide-borderline text-sm">
+      <!-- The Recordbook Ledger -->
+      <section class="bg-surface border border-borderline rounded-lg shadow-[0_1px_2px_rgba(28,25,23,0.03)] overflow-hidden">
+        <!-- Filter & Search Bar -->
+        <div class="p-4 border-b border-borderline space-y-3 bg-paper/40">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <!-- Search Box -->
+            <div class="relative flex-1 max-w-sm">
+              <svg class="w-4 h-4 text-slateink absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input
+                id="searchInput"
+                type="text"
+                placeholder="Search description or note..."
+                class="w-full pl-9 pr-3 py-1.5 text-sm bg-surface border border-borderline rounded-md text-ink placeholder:text-slateink/70"
+              />
+            </div>
+
+            <!-- Sort Selector -->
+            <div class="flex items-center gap-2 text-xs text-slateink">
+              <span>Sort:</span>
+              <select
+                id="sortSelect"
+                class="bg-surface border border-borderline rounded-md px-2.5 py-1.5 text-xs font-medium text-ink cursor-pointer"
+              >
+                <option value="date-desc">Newest First</option>
+                <option value="date-asc">Oldest First</option>
+                <option value="amount-desc">Highest Amount</option>
+                <option value="amount-asc">Lowest Amount</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div id="categoryFilterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
             <!-- Populated dynamically -->
-          </tbody>
-        </table>
-      </div>
+          </div>
+        </div>
 
-      <!-- Empty State -->
-      <div id="emptyState" class="hidden py-14 px-4 text-center">
-        <p class="text-sm font-medium text-ink">No entries recorded for this month.</p>
-        <p class="text-xs text-slateink mt-1">Use the quick-add bar above to log your first expense.</p>
-      </div>
+        <!-- Ledger Table (Desktop) & List (Mobile) -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-borderline bg-paper/60 text-[11px] font-semibold uppercase tracking-wider text-slateink">
+                <th class="py-2.5 pl-4 pr-3 w-28">Date</th>
+                <th class="py-2.5 px-3">Description</th>
+                <th class="py-2.5 px-3 hidden sm:table-cell w-36">Category</th>
+                <th class="py-2.5 px-3 text-right w-32">Amount</th>
+                <th class="py-2.5 pl-2 pr-4 text-right w-20">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody" class="divide-y divide-borderline text-sm">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
 
-      <!-- Loading State -->
-      <div id="loadingState" class="py-12 px-4 text-center">
-        <p class="text-sm text-slateink">Loading your ledger...</p>
-      </div>
-    </section>
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden py-14 px-4 text-center">
+          <p class="text-sm font-medium text-ink">No entries recorded for this month.</p>
+          <p class="text-xs text-slateink mt-1">Use the quick-add bar above to log your first expense.</p>
+        </div>
 
-  </main>
+        <!-- Loading State -->
+        <div id="loadingState" class="py-12 px-4 text-center">
+          <p class="text-sm text-slateink">Loading your ledger...</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
 
   <!-- Edit Expense Modal -->
   <div id="editModal" class="hidden fixed inset-0 z-50 bg-ink/40 flex items-center justify-center p-4">
@@ -476,11 +543,11 @@
     </div>
   </div>
 
-  <!-- Account Info Modal -->
+  <!-- Neon Cloud Sync & Lock Modal -->
   <div id="accountModal" class="hidden fixed inset-0 z-50 bg-ink/40 flex items-center justify-center p-4">
     <div class="bg-surface border border-borderline rounded-lg max-w-sm w-full p-5 shadow-lg">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-base font-semibold text-ink">Cloud Sync Account</h3>
+        <h3 class="text-base font-semibold text-ink">Neon Cloud Sync</h3>
         <button id="closeAccountModalBtn" type="button" class="text-slateink hover:text-ink p-1">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -488,16 +555,42 @@
         </button>
       </div>
       <p class="text-xs text-slateink leading-relaxed mb-3">
-        Your expense records are automatically synced to the cloud in real time.
+        Your expense records and budgets are stored in Neon PostgreSQL and synced across any unlocked device.
       </p>
-      <div class="bg-paper border border-borderline rounded-md p-3 mb-4">
-        <div class="text-[11px] uppercase tracking-wider text-slateink mb-1">Account ID</div>
-        <div id="accountUserId" class="text-xs font-mono text-ink break-all select-all">Connecting...</div>
+      <div class="bg-paper border border-borderline rounded-md p-3 mb-4 space-y-2 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-slateink uppercase tracking-wider text-[11px]">Backend</span>
+          <span class="font-mono text-ink">Neon PostgreSQL</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slateink uppercase tracking-wider text-[11px]">Last Synced</span>
+          <span id="lastSyncedLabel" class="font-mono text-ink">Not synced yet</span>
+        </div>
       </div>
-      <div class="flex justify-end">
-        <button id="doneAccountBtn" type="button" class="px-4 py-2 text-sm font-medium bg-ink text-white rounded-md hover:bg-ink/90 transition-colors">
-          Done
+      <div class="flex items-center justify-between gap-2">
+        <button
+          id="lockLedgerBtn"
+          type="button"
+          class="px-3.5 py-2 text-xs font-medium text-maroon bg-maroon-soft hover:bg-maroon hover:text-white rounded-md transition-colors"
+        >
+          Lock Ledger
         </button>
+        <div class="flex items-center gap-2">
+          <button
+            id="refreshSyncBtn"
+            type="button"
+            class="px-3.5 py-2 text-xs font-medium text-ink bg-paper border border-borderline hover:border-slateink/50 rounded-md transition-colors"
+          >
+            Sync Now
+          </button>
+          <button
+            id="doneAccountBtn"
+            type="button"
+            class="px-3.5 py-2 text-xs font-medium bg-ink text-white rounded-md hover:bg-ink/90 transition-colors"
+          >
+            Done
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -507,27 +600,10 @@
     Saved
   </div>
 
-  <!-- Firebase & Application Logic -->
+  <!-- Application Logic (Neon + Vercel API) -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
     // =========================================================
-    // 1. Firebase Initialization & Configuration
-    // =========================================================
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'expense-ledger-default';
-    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
-
-    let app = null;
-    let auth = null;
-    let db = null;
-    let currentUser = null;
-    let unsubscribeExpenses = null;
-    let unsubscribeSettings = null;
-
-    // =========================================================
-    // 2. Application State
+    // 1. Constants & Application State
     // =========================================================
     const CATEGORIES = [
       'Food',
@@ -549,11 +625,14 @@
 
     const now = new Date();
     const state = {
+      authenticated: false,
+      loadingData: true,
+      lastSyncedAt: null,
       viewYear: now.getFullYear(),
       viewMonth: now.getMonth(), // 0-indexed (0 = Jan, 11 = Dec)
       currency: 'BDT',
       budgets: {}, // { "2026-12": 25000 }
-      expenses: [], // All user expenses fetched from Firestore
+      expenses: [],
       searchQuery: '',
       selectedCategory: 'All',
       sortBy: 'date-desc',
@@ -561,15 +640,28 @@
     };
 
     // =========================================================
-    // 3. DOM References
+    // 2. DOM References
     // =========================================================
     const els = {
+      bootScreen: document.getElementById('bootScreen'),
+      lockScreen: document.getElementById('lockScreen'),
+      lockSubtitle: document.getElementById('lockSubtitle'),
+      lockError: document.getElementById('lockError'),
+      unlockForm: document.getElementById('unlockForm'),
+      passcodeInput: document.getElementById('passcodeInput'),
+      togglePasscodeBtn: document.getElementById('togglePasscodeBtn'),
+      unlockSubmitBtn: document.getElementById('unlockSubmitBtn'),
+      appShell: document.getElementById('appShell'),
+
+      brandSymbol: document.getElementById('brandSymbol'),
       currencySelect: document.getElementById('currencySelect'),
       syncDot: document.getElementById('syncDot'),
       syncText: document.getElementById('syncText'),
       accountBtn: document.getElementById('accountBtn'),
       accountModal: document.getElementById('accountModal'),
-      accountUserId: document.getElementById('accountUserId'),
+      lastSyncedLabel: document.getElementById('lastSyncedLabel'),
+      refreshSyncBtn: document.getElementById('refreshSyncBtn'),
+      lockLedgerBtn: document.getElementById('lockLedgerBtn'),
       closeAccountModalBtn: document.getElementById('closeAccountModalBtn'),
       doneAccountBtn: document.getElementById('doneAccountBtn'),
 
@@ -589,6 +681,7 @@
       cancelBudgetBtn: document.getElementById('cancelBudgetBtn'),
 
       addExpenseForm: document.getElementById('addExpenseForm'),
+      addEntryBtn: document.getElementById('addEntryBtn'),
       descInput: document.getElementById('descInput'),
       amountInput: document.getElementById('amountInput'),
       categoryInput: document.getElementById('categoryInput'),
@@ -626,7 +719,7 @@
     };
 
     // =========================================================
-    // 4. Utility Helpers
+    // 3. Utility Helpers
     // =========================================================
     function getMonthKey(year, month) {
       return `${year}-${String(month + 1).padStart(2, '0')}`;
@@ -663,7 +756,7 @@
 
     function escapeHtml(str) {
       if (!str) return '';
-      return str
+      return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -684,9 +777,91 @@
     function setSyncStatus(status, text) {
       els.syncText.textContent = text;
       els.syncDot.classList.remove('bg-emerald-600', 'bg-amber-500', 'bg-red-600');
-      if (status === 'synced') els.syncDot.classList.add('bg-emerald-600');
-      else if (status === 'syncing') els.syncDot.classList.add('bg-amber-500');
-      else els.syncDot.classList.add('bg-red-600');
+      if (status === 'synced') {
+        els.syncDot.classList.add('bg-emerald-600');
+        state.lastSyncedAt = new Date();
+        els.lastSyncedLabel.textContent = state.lastSyncedAt.toLocaleTimeString('en-US', {
+          hour: 'numeric',
+          minute: '2-digit',
+          second: '2-digit'
+        });
+      } else if (status === 'syncing') {
+        els.syncDot.classList.add('bg-amber-500');
+      } else {
+        els.syncDot.classList.add('bg-red-600');
+      }
+    }
+
+    function showLockError(message) {
+      if (!message) {
+        els.lockError.classList.add('hidden');
+        els.lockError.textContent = '';
+        return;
+      }
+      els.lockError.textContent = message;
+      els.lockError.classList.remove('hidden');
+    }
+
+    function showLockScreen(errorMessage = '') {
+      state.authenticated = false;
+      state.expenses = [];
+      state.budgets = {};
+      els.ledgerBody.innerHTML = '';
+      els.bootScreen.classList.add('hidden');
+      els.appShell.classList.add('hidden');
+      els.accountModal.classList.add('hidden');
+      els.editModal.classList.add('hidden');
+      els.deleteModal.classList.add('hidden');
+      els.lockScreen.classList.remove('hidden');
+      showLockError(errorMessage);
+      els.passcodeInput.value = '';
+      els.passcodeInput.focus();
+    }
+
+    function showAppShell() {
+      state.authenticated = true;
+      els.bootScreen.classList.add('hidden');
+      els.lockScreen.classList.add('hidden');
+      els.appShell.classList.remove('hidden');
+    }
+
+    // =========================================================
+    // 4. API Client
+    // =========================================================
+    class ApiError extends Error {
+      constructor(message, status) {
+        super(message);
+        this.status = status;
+      }
+    }
+
+    async function apiFetch(path, options = {}) {
+      const headers = { ...(options.headers || {}) };
+      if (options.body !== undefined && !headers['Content-Type']) {
+        headers['Content-Type'] = 'application/json';
+      }
+
+      const response = await fetch(path, {
+        ...options,
+        headers,
+        credentials: 'same-origin'
+      });
+
+      const contentType = response.headers.get('content-type') || '';
+      const data = contentType.includes('application/json')
+        ? await response.json().catch(() => ({}))
+        : {};
+
+      if (response.status === 401 && path !== '/api/auth') {
+        showLockScreen('Session expired. Please enter your passcode again.');
+        throw new ApiError(data.error || 'Unauthorized', 401);
+      }
+
+      if (!response.ok) {
+        throw new ApiError(data.error || `Request failed (${response.status})`, response.status);
+      }
+
+      return data;
     }
 
     // =========================================================
@@ -698,6 +873,10 @@
     }
 
     function renderAll() {
+      // Brand currency emblem
+      els.brandSymbol.textContent = CURRENCY_SYMBOLS[state.currency] || '৳';
+      els.currencySelect.value = state.currency;
+
       // 1. Month Header
       const monthDate = new Date(state.viewYear, state.viewMonth, 1);
       els.currentMonthLabel.textContent = monthDate.toLocaleDateString('en-US', {
@@ -781,7 +960,6 @@
         `)
         .join('');
 
-      // Allow clicking a category chip to filter the ledger
       els.categoryTotalsStrip.querySelectorAll('[data-cat-jump]').forEach(btn => {
         btn.addEventListener('click', () => {
           const cat = btn.getAttribute('data-cat-jump');
@@ -820,9 +998,15 @@
     }
 
     function renderLedgerTable(monthExpenses) {
+      if (state.loadingData) {
+        els.loadingState.classList.remove('hidden');
+        els.emptyState.classList.add('hidden');
+        els.ledgerBody.innerHTML = '';
+        return;
+      }
+
       els.loadingState.classList.add('hidden');
 
-      // Filter by category & search
       const q = state.searchQuery.trim().toLowerCase();
       let filtered = monthExpenses.filter(item => {
         const matchesCat = state.selectedCategory === 'All' || item.category === state.selectedCategory;
@@ -834,7 +1018,6 @@
         return matchesCat && matchesSearch;
       });
 
-      // Sort
       filtered.sort((a, b) => {
         if (state.sortBy === 'date-desc') {
           if (b.date !== a.date) return b.date.localeCompare(a.date);
@@ -887,7 +1070,7 @@
               <div class="inline-flex items-center gap-1 sm:opacity-60 group-hover:opacity-100 transition-opacity">
                 <button
                   type="button"
-                  data-edit-id="${item.id}"
+                  data-edit-id="${escapeHtml(item.id)}"
                   aria-label="Edit entry"
                   class="p-1.5 text-slateink hover:text-ink rounded hover:bg-borderline/50 transition-colors"
                   title="Edit"
@@ -898,7 +1081,7 @@
                 </button>
                 <button
                   type="button"
-                  data-delete-id="${item.id}"
+                  data-delete-id="${escapeHtml(item.id)}"
                   aria-label="Delete entry"
                   class="p-1.5 text-slateink hover:text-maroon rounded hover:bg-maroon-soft transition-colors"
                   title="Delete"
@@ -913,7 +1096,6 @@
         `)
         .join('');
 
-      // Attach Edit & Delete handlers
       els.ledgerBody.querySelectorAll('[data-edit-id]').forEach(btn => {
         btn.addEventListener('click', () => openEditModal(btn.getAttribute('data-edit-id')));
       });
@@ -923,121 +1105,131 @@
     }
 
     // =========================================================
-    // 6. Firestore Operations
+    // 6. Neon API Operations
     // =========================================================
-    function getExpensesCollection() {
-      return collection(db, 'artifacts', appId, 'users', currentUser.uid, 'expenses');
-    }
+    async function loadLedgerData({ silent = false } = {}) {
+      if (!state.authenticated) return;
+      try {
+        if (!silent) {
+          setSyncStatus('syncing', 'Syncing...');
+        }
+        const [expensesRes, settingsRes] = await Promise.all([
+          apiFetch('/api/expenses'),
+          apiFetch('/api/settings')
+        ]);
 
-    function getSettingsDoc() {
-      return doc(db, 'artifacts', appId, 'users', currentUser.uid, 'settings', 'preferences');
+        state.expenses = Array.isArray(expensesRes.expenses) ? expensesRes.expenses : [];
+        if (settingsRes.currency && CURRENCY_SYMBOLS[settingsRes.currency]) {
+          state.currency = settingsRes.currency;
+        }
+        if (settingsRes.budgets && typeof settingsRes.budgets === 'object') {
+          state.budgets = settingsRes.budgets;
+        }
+        state.loadingData = false;
+        setSyncStatus('synced', 'Synced');
+        renderAll();
+      } catch (err) {
+        if (err.status === 401) return;
+        console.error('Error loading ledger data:', err);
+        state.loadingData = false;
+        setSyncStatus('error', 'Sync error');
+        renderAll();
+        if (!silent) {
+          showToast(err.message || 'Failed to sync with Neon');
+        }
+      }
     }
 
     async function savePreferences(partialPrefs) {
-      if (!currentUser || !db) return;
+      if (!state.authenticated) return;
       try {
         setSyncStatus('syncing', 'Syncing...');
-        await setDoc(getSettingsDoc(), partialPrefs, { merge: true });
+        const updated = await apiFetch('/api/settings', {
+          method: 'PATCH',
+          body: JSON.stringify(partialPrefs)
+        });
+        if (updated.currency && CURRENCY_SYMBOLS[updated.currency]) {
+          state.currency = updated.currency;
+        }
+        if (updated.budgets && typeof updated.budgets === 'object') {
+          state.budgets = updated.budgets;
+        }
         setSyncStatus('synced', 'Synced');
+        renderAll();
       } catch (err) {
+        if (err.status === 401) return;
         console.error('Error saving preferences:', err);
         setSyncStatus('error', 'Sync error');
+        showToast(err.message || 'Failed to save preferences');
       }
     }
 
     async function addExpense(entry) {
-      if (!currentUser || !db) {
-        showToast('Still connecting to cloud...');
-        return;
-      }
+      if (!state.authenticated) return false;
       try {
         setSyncStatus('syncing', 'Saving...');
-        await addDoc(getExpensesCollection(), {
-          ...entry,
-          createdAt: Date.now()
+        const data = await apiFetch('/api/expenses', {
+          method: 'POST',
+          body: JSON.stringify(entry)
         });
+        if (data.expense) {
+          state.expenses.unshift(data.expense);
+        }
         setSyncStatus('synced', 'Synced');
+        renderAll();
         showToast('Entry added');
+        return true;
       } catch (err) {
+        if (err.status === 401) return false;
         console.error('Error adding expense:', err);
         setSyncStatus('error', 'Sync error');
-        showToast('Failed to save entry');
+        showToast(err.message || 'Failed to save entry');
+        return false;
       }
     }
 
     async function updateExpense(id, updates) {
-      if (!currentUser || !db) return;
+      if (!state.authenticated) return;
       try {
         setSyncStatus('syncing', 'Saving...');
-        const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'expenses', id);
-        await updateDoc(ref, updates);
+        const data = await apiFetch(`/api/expenses/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify(updates)
+        });
+        if (data.expense) {
+          const idx = state.expenses.findIndex(e => e.id === id);
+          if (idx !== -1) {
+            state.expenses[idx] = data.expense;
+          }
+        }
         setSyncStatus('synced', 'Synced');
+        renderAll();
         showToast('Entry updated');
       } catch (err) {
+        if (err.status === 401) return;
         console.error('Error updating expense:', err);
         setSyncStatus('error', 'Sync error');
-        showToast('Failed to update entry');
+        showToast(err.message || 'Failed to update entry');
       }
     }
 
     async function deleteExpense(id) {
-      if (!currentUser || !db) return;
+      if (!state.authenticated) return;
       try {
         setSyncStatus('syncing', 'Deleting...');
-        const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'expenses', id);
-        await deleteDoc(ref);
+        await apiFetch(`/api/expenses/${encodeURIComponent(id)}`, {
+          method: 'DELETE'
+        });
+        state.expenses = state.expenses.filter(e => e.id !== id);
         setSyncStatus('synced', 'Synced');
+        renderAll();
         showToast('Entry deleted');
       } catch (err) {
+        if (err.status === 401) return;
         console.error('Error deleting expense:', err);
         setSyncStatus('error', 'Sync error');
-        showToast('Failed to delete entry');
+        showToast(err.message || 'Failed to delete entry');
       }
-    }
-
-    function subscribeToUserData() {
-      if (!currentUser || !db) return;
-
-      if (unsubscribeExpenses) unsubscribeExpenses();
-      if (unsubscribeSettings) unsubscribeSettings();
-
-      // Listen to Expenses
-      unsubscribeExpenses = onSnapshot(
-        getExpensesCollection(),
-        (snapshot) => {
-          state.expenses = snapshot.docs.map(d => ({
-            id: d.id,
-            ...d.data()
-          }));
-          setSyncStatus('synced', 'Synced');
-          renderAll();
-        },
-        (error) => {
-          console.error('Expenses snapshot error:', error);
-          setSyncStatus('error', 'Sync error');
-        }
-      );
-
-      // Listen to Settings (currency & monthly budgets)
-      unsubscribeSettings = onSnapshot(
-        getSettingsDoc(),
-        (docSnap) => {
-          if (docSnap.exists()) {
-            const data = docSnap.data();
-            if (data.currency && CURRENCY_SYMBOLS[data.currency]) {
-              state.currency = data.currency;
-              els.currencySelect.value = data.currency;
-            }
-            if (data.budgets && typeof data.budgets === 'object') {
-              state.budgets = data.budgets;
-            }
-            renderAll();
-          }
-        },
-        (error) => {
-          console.error('Settings snapshot error:', error);
-        }
-      );
     }
 
     // =========================================================
@@ -1106,6 +1298,42 @@
     // =========================================================
     // 8. Event Listeners
     // =========================================================
+    els.togglePasscodeBtn.addEventListener('click', () => {
+      const isPassword = els.passcodeInput.type === 'password';
+      els.passcodeInput.type = isPassword ? 'text' : 'password';
+      els.togglePasscodeBtn.textContent = isPassword ? 'Hide' : 'Show';
+      els.passcodeInput.focus();
+    });
+
+    els.unlockForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const passcode = els.passcodeInput.value;
+      if (!passcode) return;
+
+      showLockError('');
+      els.unlockSubmitBtn.disabled = true;
+      els.unlockSubmitBtn.textContent = 'Unlocking...';
+
+      try {
+        await apiFetch('/api/auth', {
+          method: 'POST',
+          body: JSON.stringify({ passcode })
+        });
+        els.passcodeInput.value = '';
+        state.loadingData = true;
+        showAppShell();
+        els.dateInput.value = getDefaultDateForView();
+        renderAll();
+        await loadLedgerData();
+      } catch (err) {
+        showLockError(err.message || 'Incorrect passcode.');
+        els.passcodeInput.select();
+      } finally {
+        els.unlockSubmitBtn.disabled = false;
+        els.unlockSubmitBtn.textContent = 'Unlock Ledger';
+      }
+    });
+
     els.prevMonthBtn.addEventListener('click', () => {
       state.viewMonth -= 1;
       if (state.viewMonth < 0) {
@@ -1183,13 +1411,16 @@
 
       if (!description || isNaN(amount) || amount <= 0 || !date) return;
 
-      // Clear inputs immediately for fast consecutive logging
-      els.descInput.value = '';
-      els.amountInput.value = '';
-      els.noteInput.value = '';
-      els.descInput.focus();
+      els.addEntryBtn.disabled = true;
+      const saved = await addExpense({ description, amount, category, date, note });
+      els.addEntryBtn.disabled = false;
 
-      await addExpense({ description, amount, category, date, note });
+      if (saved) {
+        els.descInput.value = '';
+        els.amountInput.value = '';
+        els.noteInput.value = '';
+        els.descInput.focus();
+      }
     });
 
     // Search & Sort
@@ -1232,7 +1463,7 @@
       if (id) await deleteExpense(id);
     });
 
-    // Account Modal Events
+    // Sync & Lock Modal Events
     els.accountBtn.addEventListener('click', () => {
       els.accountModal.classList.remove('hidden');
     });
@@ -1241,6 +1472,18 @@
     });
     els.doneAccountBtn.addEventListener('click', () => {
       els.accountModal.classList.add('hidden');
+    });
+    els.refreshSyncBtn.addEventListener('click', async () => {
+      await loadLedgerData();
+      showToast('Synced with Neon');
+    });
+    els.lockLedgerBtn.addEventListener('click', async () => {
+      try {
+        await apiFetch('/api/auth', { method: 'DELETE' });
+      } catch {
+        // Ignore network errors while locking locally
+      }
+      showLockScreen();
     });
 
     // Close modals on Escape key
@@ -1252,44 +1495,40 @@
       }
     });
 
+    // Silent background sync when returning to the tab from another device
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.authenticated) {
+        const elapsedMs = state.lastSyncedAt ? Date.now() - state.lastSyncedAt.getTime() : Infinity;
+        if (elapsedMs > 15000) {
+          loadLedgerData({ silent: true });
+        }
+      }
+    });
+
     // =========================================================
-    // 9. App Bootstrap & Auth
+    // 9. App Bootstrap
     // =========================================================
     async function initApp() {
-      els.dateInput.value = getDefaultDateForView();
-      renderAll();
-
-      if (!firebaseConfig) {
-        setSyncStatus('error', 'Offline mode');
-        els.loadingState.classList.add('hidden');
-        return;
-      }
-
       try {
-        app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
+        const status = await apiFetch('/api/auth');
 
-        // Authenticate FIRST before any Firestore queries
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
+        if (!status.configured) {
+          showLockScreen('Server setup incomplete: set LEDGER_PASSCODE in your Vercel environment variables.');
+          return;
         }
 
-        onAuthStateChanged(auth, (user) => {
-          currentUser = user;
-          if (user) {
-            els.accountUserId.textContent = user.uid;
-            subscribeToUserData();
-          } else {
-            setSyncStatus('error', 'Disconnected');
-          }
-        });
+        if (status.authenticated) {
+          state.loadingData = true;
+          showAppShell();
+          els.dateInput.value = getDefaultDateForView();
+          renderAll();
+          await loadLedgerData();
+        } else {
+          showLockScreen();
+        }
       } catch (err) {
-        console.error('Initialization error:', err);
-        setSyncStatus('error', 'Connection failed');
-        els.loadingState.classList.add('hidden');
+        console.error('Bootstrap error:', err);
+        showLockScreen('Unable to reach server API. Check your deployment or local server.');
       }
     }
 
