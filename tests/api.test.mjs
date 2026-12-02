@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { createAppServer } from '../scripts/dev-server.mjs';
-import { setSqlForTest } from '../lib/db.js';
+import { ensureSchema, normalizeDatabaseUrl, setSqlForTest, validateDatabaseUrl } from '../lib/db.js';
 import { createSessionToken, verifySessionToken } from '../lib/auth.js';
 import {
   isValidIsoDate,
@@ -20,6 +20,9 @@ function createMockNeonSql() {
 
     if (query.startsWith('SELECT 1')) {
       return [{ ok: 1 }];
+    }
+    if (query.includes('to_regclass')) {
+      return [{ has_expenses: false, has_settings: false }];
     }
     if (
       query.startsWith('CREATE TABLE') ||
@@ -101,6 +104,38 @@ function createMockNeonSql() {
 
   return mockSql;
 }
+
+test('database URL normalization strips psql/quotes and schema bootstrap tolerates concurrent 23505 races', async () => {
+  const clean = 'postgresql://user:pass@ep-cool.us-east-2.aws.neon.tech/neondb?sslmode=require';
+  assert.equal(normalizeDatabaseUrl(`psql '${clean}'`), clean);
+  assert.equal(normalizeDatabaseUrl(`"${clean}"`), clean);
+  assert.equal(normalizeDatabaseUrl(`DATABASE_URL="${clean}"`), clean);
+  assert.equal(validateDatabaseUrl(clean), true);
+  assert.equal(validateDatabaseUrl('not-a-url'), false);
+
+  let ddlCalls = 0;
+  const raceSql = async (strings) => {
+    const q = strings.join('?').replace(/\s+/g, ' ').trim();
+    if (q.includes('to_regclass')) {
+      return [{ has_expenses: false, has_settings: false }];
+    }
+    ddlCalls += 1;
+    if (q.startsWith('CREATE TABLE IF NOT EXISTS expenses')) {
+      const err = new Error('duplicate key value violates unique constraint "pg_type_typname_nsp_index"');
+      err.code = '23505';
+      throw err;
+    }
+    return [];
+  };
+
+  setSqlForTest(raceSql);
+  try {
+    await ensureSchema(raceSql);
+    assert.ok(ddlCalls >= 4);
+  } finally {
+    setSqlForTest(null);
+  }
+});
 
 test('validation helpers validate dates, UUIDs, expenses, and settings', () => {
   assert.equal(isValidIsoDate('2026-12-02'), true);

@@ -1,6 +1,6 @@
 import { isPasscodeConfigured } from '../lib/auth.js';
-import { getSql, isDatabaseConfigured } from '../lib/db.js';
-import { sendJson, sendMethodNotAllowed } from '../lib/http.js';
+import { getSql, isDatabaseConfigured, resolveDatabaseEnv } from '../lib/db.js';
+import { describeDatabaseError, sendJson, sendMethodNotAllowed } from '../lib/http.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -9,12 +9,14 @@ export default async function handler(req, res) {
 
   const authConfigured = isPasscodeConfigured();
   const dbConfigured = isDatabaseConfigured();
+  const { name: envVar } = resolveDatabaseEnv();
 
   if (!dbConfigured) {
     return sendJson(res, 200, {
       ok: false,
       database: 'unconfigured',
-      authConfigured
+      authConfigured,
+      hint: 'Set DATABASE_URL in Vercel Project Settings -> Environment Variables, then redeploy.'
     });
   }
 
@@ -24,14 +26,19 @@ export default async function handler(req, res) {
     return sendJson(res, 200, {
       ok: authConfigured,
       database: 'connected',
-      authConfigured
+      authConfigured,
+      ...(envVar ? { envVar } : {})
     });
   } catch (err) {
-    console.error('Health check DB error:', err.message);
+    const info = describeDatabaseError(err);
+    console.error('Health check DB error:', info.code, err?.message);
     return sendJson(res, 503, {
       ok: false,
       database: 'error',
-      authConfigured
+      authConfigured,
+      code: info.code,
+      hint: info.message,
+      ...(envVar ? { envVar } : {})
     });
   }
 }

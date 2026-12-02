@@ -160,10 +160,15 @@
           </select>
 
           <!-- Sync Status Pill -->
-          <div id="syncBadge" class="hidden sm:flex items-center gap-1.5 text-xs text-slateink bg-paper border border-borderline rounded-md px-2.5 py-1.5">
+          <button
+            id="syncBadge"
+            type="button"
+            class="hidden sm:flex items-center gap-1.5 text-xs text-slateink bg-paper border border-borderline hover:border-slateink/40 rounded-md px-2.5 py-1.5 transition-colors cursor-pointer"
+            title="View Sync Details"
+          >
             <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
             <span id="syncText">Connecting...</span>
-          </div>
+          </button>
 
           <!-- Sync & Lock Info Button -->
           <button
@@ -567,6 +572,8 @@
           <span id="lastSyncedLabel" class="font-mono text-ink">Not synced yet</span>
         </div>
       </div>
+      <div id="syncErrorBox" class="hidden mb-4 text-xs text-maroon bg-maroon-soft border border-maroon/20 rounded-md px-3 py-2 leading-relaxed">
+      </div>
       <div class="flex items-center justify-between gap-2">
         <button
           id="lockLedgerBtn"
@@ -655,11 +662,13 @@
 
       brandSymbol: document.getElementById('brandSymbol'),
       currencySelect: document.getElementById('currencySelect'),
+      syncBadge: document.getElementById('syncBadge'),
       syncDot: document.getElementById('syncDot'),
       syncText: document.getElementById('syncText'),
       accountBtn: document.getElementById('accountBtn'),
       accountModal: document.getElementById('accountModal'),
       lastSyncedLabel: document.getElementById('lastSyncedLabel'),
+      syncErrorBox: document.getElementById('syncErrorBox'),
       refreshSyncBtn: document.getElementById('refreshSyncBtn'),
       lockLedgerBtn: document.getElementById('lockLedgerBtn'),
       closeAccountModalBtn: document.getElementById('closeAccountModalBtn'),
@@ -774,11 +783,13 @@
       }, 2400);
     }
 
-    function setSyncStatus(status, text) {
+    function setSyncStatus(status, text, errorDetail = '') {
       els.syncText.textContent = text;
       els.syncDot.classList.remove('bg-emerald-600', 'bg-amber-500', 'bg-red-600');
       if (status === 'synced') {
         els.syncDot.classList.add('bg-emerald-600');
+        els.syncErrorBox.classList.add('hidden');
+        els.syncErrorBox.textContent = '';
         state.lastSyncedAt = new Date();
         els.lastSyncedLabel.textContent = state.lastSyncedAt.toLocaleTimeString('en-US', {
           hour: 'numeric',
@@ -789,6 +800,10 @@
         els.syncDot.classList.add('bg-amber-500');
       } else {
         els.syncDot.classList.add('bg-red-600');
+        if (errorDetail) {
+          els.syncErrorBox.textContent = errorDetail;
+          els.syncErrorBox.classList.remove('hidden');
+        }
       }
     }
 
@@ -1107,15 +1122,15 @@
     // =========================================================
     // 6. Neon API Operations
     // =========================================================
-    async function loadLedgerData({ silent = false } = {}) {
+    async function loadLedgerData({ silent = false, attempt = 1 } = {}) {
       if (!state.authenticated) return;
       try {
         if (!silent) {
           setSyncStatus('syncing', 'Syncing...');
         }
-        const [expensesRes, settingsRes] = await Promise.all([
-          apiFetch('/api/expenses'),
-          apiFetch('/api/settings')
+        const [settingsRes, expensesRes] = await Promise.all([
+          apiFetch('/api/settings'),
+          apiFetch('/api/expenses')
         ]);
 
         state.expenses = Array.isArray(expensesRes.expenses) ? expensesRes.expenses : [];
@@ -1130,12 +1145,17 @@
         renderAll();
       } catch (err) {
         if (err.status === 401) return;
+        if (attempt === 1 && err.status >= 500) {
+          await new Promise((r) => setTimeout(r, 300));
+          return loadLedgerData({ silent, attempt: 2 });
+        }
         console.error('Error loading ledger data:', err);
         state.loadingData = false;
-        setSyncStatus('error', 'Sync error');
+        const msg = err.message || 'Failed to sync with Neon';
+        setSyncStatus('error', 'Sync error', msg);
         renderAll();
         if (!silent) {
-          showToast(err.message || 'Failed to sync with Neon');
+          showToast(msg);
         }
       }
     }
@@ -1159,7 +1179,7 @@
       } catch (err) {
         if (err.status === 401) return;
         console.error('Error saving preferences:', err);
-        setSyncStatus('error', 'Sync error');
+        setSyncStatus('error', 'Sync error', err.message || 'Failed to save preferences');
         showToast(err.message || 'Failed to save preferences');
       }
     }
@@ -1182,7 +1202,7 @@
       } catch (err) {
         if (err.status === 401) return false;
         console.error('Error adding expense:', err);
-        setSyncStatus('error', 'Sync error');
+        setSyncStatus('error', 'Sync error', err.message || 'Failed to save entry');
         showToast(err.message || 'Failed to save entry');
         return false;
       }
@@ -1208,7 +1228,7 @@
       } catch (err) {
         if (err.status === 401) return;
         console.error('Error updating expense:', err);
-        setSyncStatus('error', 'Sync error');
+        setSyncStatus('error', 'Sync error', err.message || 'Failed to update entry');
         showToast(err.message || 'Failed to update entry');
       }
     }
@@ -1227,7 +1247,7 @@
       } catch (err) {
         if (err.status === 401) return;
         console.error('Error deleting expense:', err);
-        setSyncStatus('error', 'Sync error');
+        setSyncStatus('error', 'Sync error', err.message || 'Failed to delete entry');
         showToast(err.message || 'Failed to delete entry');
       }
     }
@@ -1464,6 +1484,9 @@
     });
 
     // Sync & Lock Modal Events
+    els.syncBadge.addEventListener('click', () => {
+      els.accountModal.classList.remove('hidden');
+    });
     els.accountBtn.addEventListener('click', () => {
       els.accountModal.classList.remove('hidden');
     });
