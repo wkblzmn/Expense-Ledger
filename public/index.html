@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Expense Ledger — Personal Recordbook</title>
   <meta name="description" content="Personal expense recordbook synced with Neon PostgreSQL." />
-  <meta name="theme-color" content="#8B1A1A" />
+  <meta name="theme-color" content="#7A1616" />
 
   <!-- Favicons & App Icons -->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -17,39 +17,60 @@
   <!-- Open Graph & Social Preview -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Expense Ledger — Personal Recordbook" />
-  <meta property="og:description" content="A clean, personal expense recordbook synced to Neon PostgreSQL." />
+  <meta property="og:description" content="A tactile, personal expense recordbook synced to Neon PostgreSQL." />
   <meta property="og:image" content="/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Expense Ledger — Personal Recordbook" />
-  <meta name="twitter:description" content="A clean, personal expense recordbook synced to Neon PostgreSQL." />
+  <meta name="twitter:description" content="A tactile, personal expense recordbook synced to Neon PostgreSQL." />
   <meta name="twitter:image" content="/og-image.png" />
+
+  <!-- Prevent theme flash before paint -->
+  <script>
+    (function () {
+      try {
+        const saved = localStorage.getItem('expense-ledger-theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = saved || (prefersDark ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+        if (theme === 'dark') document.documentElement.classList.add('dark');
+      } catch {}
+    })();
+  </script>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Inter & JetBrains Mono Fonts -->
+  <!-- Editorial Display (Fraunces), UI Sans (Plus Jakarta Sans), Tabular Mono (JetBrains Mono) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
             mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
           },
           colors: {
-            paper: '#FAF8F5',
-            surface: '#FFFFFF',
-            borderline: '#E6E1D9',
-            ink: '#1C1917',
-            slateink: '#6B655E',
+            paper: 'rgb(var(--bg-page-rgb) / <alpha-value>)',
+            surface: 'rgb(var(--bg-surface-rgb) / <alpha-value>)',
+            elevated: 'rgb(var(--bg-elevated-rgb) / <alpha-value>)',
+            borderline: 'rgb(var(--border-subtle-rgb) / <alpha-value>)',
+            ink: 'rgb(var(--text-primary-rgb) / <alpha-value>)',
+            slateink: 'rgb(var(--text-muted-rgb) / <alpha-value>)',
+            gold: {
+              DEFAULT: '#D4A359',
+              soft: 'rgba(212, 163, 89, 0.16)',
+            },
             maroon: {
               DEFAULT: '#8B1A1A',
+              bright: '#B52B2B',
               hover: '#6E1414',
-              soft: '#F9F0F0',
+              soft: 'var(--maroon-soft)',
             }
           }
         }
@@ -58,18 +79,97 @@
   </script>
 
   <style>
+    :root {
+      --bg-page: #F5F1E9;
+      --bg-surface: #FFFDF9;
+      --bg-elevated: #F2ECE1;
+      --border-subtle: #E5DDD0;
+      --text-primary: #1B1714;
+      --text-muted: #6C635A;
+      --bg-page-rgb: 245 241 233;
+      --bg-surface-rgb: 255 253 249;
+      --bg-elevated-rgb: 242 236 225;
+      --border-subtle-rgb: 229 221 208;
+      --text-primary-rgb: 27 23 20;
+      --text-muted-rgb: 108 99 90;
+      --maroon-soft: #F9EBEB;
+      --grid-dot: rgba(139, 26, 26, 0.075);
+      --card-shadow: 0 1px 2px rgba(27, 23, 20, 0.04), 0 10px 30px -16px rgba(27, 23, 20, 0.12);
+    }
+
+    html.dark {
+      --bg-page: #110E0D;
+      --bg-surface: #1A1614;
+      --bg-elevated: #231D1A;
+      --border-subtle: #312824;
+      --text-primary: #F7F2EA;
+      --text-muted: #A4988D;
+      --bg-page-rgb: 17 14 13;
+      --bg-surface-rgb: 26 22 20;
+      --bg-elevated-rgb: 35 29 26;
+      --border-subtle-rgb: 49 40 36;
+      --text-primary-rgb: 247 242 234;
+      --text-muted-rgb: 164 152 141;
+      --maroon-soft: rgba(181, 43, 43, 0.16);
+      --grid-dot: rgba(212, 163, 89, 0.085);
+      --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 18px 40px -20px rgba(0, 0, 0, 0.7);
+    }
+
     body {
-      background-color: #FAF8F5;
-      color: #1C1917;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
+      background-image:
+        radial-gradient(circle at 12% -6%, rgba(139, 26, 26, 0.11), transparent 36%),
+        radial-gradient(circle at 92% 4%, rgba(212, 163, 89, 0.11), transparent 34%),
+        radial-gradient(var(--grid-dot) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+      background-attachment: fixed;
+    }
+
+    html.dark body {
+      background-image:
+        radial-gradient(circle at 15% -10%, rgba(160, 32, 32, 0.22), transparent 40%),
+        radial-gradient(circle at 88% 0%, rgba(212, 163, 89, 0.12), transparent 36%),
+        radial-gradient(var(--grid-dot) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+      background-attachment: fixed;
     }
 
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
 
-    /* Subtle scrollbar for category pills on mobile */
+    .atelier-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--card-shadow);
+    }
+
+    .vault-hero {
+      background:
+        radial-gradient(110% 120% at 88% 8%, rgba(212, 163, 89, 0.24) 0%, transparent 48%),
+        radial-gradient(85% 110% at 6% 95%, rgba(168, 36, 36, 0.42) 0%, transparent 55%),
+        linear-gradient(135deg, #2A1212 0%, #431416 48%, #1C1211 100%);
+      box-shadow:
+        0 20px 48px -22px rgba(42, 12, 12, 0.65),
+        inset 0 1px 0 rgba(255, 245, 230, 0.14);
+    }
+
+    .vault-grid-overlay {
+      background-image:
+        linear-gradient(rgba(255, 248, 238, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 248, 238, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .vault-glass {
+      background: rgba(255, 248, 238, 0.065);
+      border: 1px solid rgba(255, 248, 238, 0.11);
+      backdrop-filter: blur(8px);
+    }
+
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -78,93 +178,162 @@
       scrollbar-width: none;
     }
 
-    /* Custom focus ring in maroon */
     input:focus, select:focus, button:focus-visible {
-      outline: 2px solid #8B1A1A;
+      outline: 2px solid #B52B2B;
       outline-offset: 1px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .animate-fade-up {
+      animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .animate-modal {
+      animation: modalPop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .animate-shake {
+      animation: shakeX 0.36s ease-in-out;
+    }
+
+    .spark-bar {
+      transition: transform 0.18s ease, opacity 0.18s ease, fill 0.18s ease;
+      transform-origin: bottom;
+    }
+    .spark-bar:hover {
+      opacity: 1 !important;
+      filter: brightness(1.12);
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col selection:bg-maroon/20 selection:text-ink">
 
   <!-- Initial Boot Loader -->
   <div id="bootScreen" class="min-h-screen flex items-center justify-center p-4">
-    <div class="text-center space-y-2.5">
-      <img src="/favicon.svg" alt="Expense Ledger" class="w-10 h-10 mx-auto rounded-lg shadow-sm select-none" />
-      <p class="text-xs text-slateink">Opening Expense Ledger...</p>
+    <div class="text-center space-y-3 animate-fade-up">
+      <div class="relative mx-auto w-14 h-14">
+        <div class="absolute inset-0 rounded-2xl bg-maroon/25 blur-xl animate-pulse"></div>
+        <img src="/favicon.svg" alt="Expense Ledger" class="relative w-14 h-14 rounded-2xl shadow-lg select-none" />
+      </div>
+      <div>
+        <div class="font-display text-lg font-semibold tracking-tight text-ink">Expense Ledger</div>
+        <p class="text-xs text-slateink mt-0.5">Opening your recordbook...</p>
+      </div>
     </div>
   </div>
 
-  <!-- Passcode Lock Screen -->
-  <div id="lockScreen" class="hidden min-h-screen flex items-center justify-center p-4">
-    <div class="bg-surface border border-borderline rounded-lg max-w-sm w-full p-6 shadow-[0_2px_8px_rgba(28,25,23,0.05)]">
-      <div class="flex items-center gap-2.5 mb-4">
-        <img src="/favicon.svg" alt="Expense Ledger" class="w-9 h-9 rounded-lg shadow-xs select-none" />
-        <div>
-          <h1 class="text-base font-semibold tracking-tight text-ink leading-tight">Expense Ledger</h1>
-          <p class="text-xs text-slateink">Personal Recordbook</p>
-        </div>
-      </div>
+  <!-- Vault Passcode Lock Screen -->
+  <div id="lockScreen" class="hidden min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+    <!-- Subtle ambient glows -->
+    <div class="pointer-events-none absolute -top-28 -left-24 w-96 h-96 rounded-full bg-maroon/15 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-28 -right-24 w-96 h-96 rounded-full bg-gold/15 blur-3xl"></div>
 
-      <p id="lockSubtitle" class="text-xs text-slateink leading-relaxed mb-4">
-        Enter your passcode to unlock and sync with your Neon database.
-      </p>
-
-      <div id="lockError" class="hidden mb-3 text-xs text-maroon bg-maroon-soft border border-maroon/20 rounded-md px-3 py-2">
-      </div>
-
-      <form id="unlockForm" class="space-y-3">
-        <div>
-          <label for="passcodeInput" class="block text-xs font-medium text-slateink mb-1">Passcode</label>
-          <div class="relative">
-            <input
-              id="passcodeInput"
-              type="password"
-              required
-              autocomplete="current-password"
-              placeholder="Enter passcode"
-              class="w-full pl-3 pr-14 py-2.5 text-sm bg-paper border border-borderline rounded-md text-ink placeholder:text-slateink/70"
-            />
-            <button
-              id="togglePasscodeBtn"
-              type="button"
-              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slateink hover:text-ink px-1.5 py-0.5"
-            >
-              Show
-            </button>
+    <div id="lockCard" class="atelier-card relative rounded-2xl max-w-sm w-full overflow-hidden animate-modal">
+      <!-- Top signature dark oxblood banner -->
+      <div class="vault-hero px-6 pt-7 pb-6 relative overflow-hidden">
+        <div class="vault-grid-overlay absolute inset-0 pointer-events-none"></div>
+        <div class="relative flex items-center gap-3.5">
+          <img src="/favicon.svg" alt="Expense Ledger" class="w-12 h-12 rounded-xl shadow-md ring-1 ring-white/20 select-none" />
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#E6C48A]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#D4A359]"></span>
+              Private Vault
+            </div>
+            <h1 class="font-display text-2xl font-semibold tracking-tight text-[#FAF8F5] leading-tight mt-0.5">
+              Expense Ledger
+            </h1>
           </div>
         </div>
+        <p id="lockSubtitle" class="relative text-xs text-[#E8DDD1]/80 leading-relaxed mt-3">
+          Enter your passcode to unlock and sync with your Neon PostgreSQL recordbook.
+        </p>
+      </div>
 
-        <button
-          id="unlockSubmitBtn"
-          type="submit"
-          class="w-full py-2.5 px-4 bg-maroon hover:bg-maroon-hover disabled:opacity-60 text-white text-sm font-medium rounded-md transition-colors shadow-sm"
-        >
-          Unlock Ledger
-        </button>
-      </form>
+      <!-- Passcode Form -->
+      <div class="p-6">
+        <div id="lockError" class="hidden mb-4 text-xs font-medium text-maroon dark:text-red-300 bg-maroon-soft border border-maroon/25 rounded-xl px-3.5 py-2.5">
+        </div>
+
+        <form id="unlockForm" class="space-y-4">
+          <div>
+            <label for="passcodeInput" class="block text-[11px] font-semibold uppercase tracking-wider text-slateink mb-1.5">
+              Passcode
+            </label>
+            <div class="relative">
+              <input
+                id="passcodeInput"
+                type="password"
+                required
+                autocomplete="current-password"
+                placeholder="Enter your passcode"
+                class="w-full pl-3.5 pr-16 py-3 text-sm bg-elevated border border-borderline rounded-xl text-ink placeholder:text-slateink/70 transition-colors"
+              />
+              <button
+                id="togglePasscodeBtn"
+                type="button"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slateink hover:text-ink px-2 py-1 rounded-lg hover:bg-surface/60 transition-colors"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+
+          <button
+            id="unlockSubmitBtn"
+            type="submit"
+            class="w-full py-3 px-4 bg-gradient-to-r from-[#8B1A1A] to-[#A72424] hover:from-[#721414] hover:to-[#8B1A1A] disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-all shadow-md shadow-maroon/20 flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+            </svg>
+            <span>Unlock Ledger</span>
+          </button>
+        </form>
+      </div>
     </div>
   </div>
 
   <!-- Authenticated Application Shell -->
   <div id="appShell" class="hidden min-h-screen flex flex-col">
 
-    <!-- Top Compact Header -->
-    <header class="bg-surface border-b border-borderline sticky top-0 z-30">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-        <!-- Brand / Title -->
-        <div class="flex items-center gap-2.5">
-          <img src="/favicon.svg" alt="Expense Ledger" class="w-7 h-7 rounded-md shadow-xs select-none" />
-          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-ink">Expense Ledger</h1>
+    <!-- Frosted Top Bar -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-surface/85 border-b border-borderline">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3 min-w-0">
+          <img src="/favicon.svg" alt="Expense Ledger" class="w-8 h-8 rounded-lg shadow-sm ring-1 ring-black/10 dark:ring-white/15 shrink-0 select-none" />
+          <div class="min-w-0">
+            <h1 class="font-display text-lg sm:text-xl font-semibold tracking-tight text-ink leading-none truncate">
+              Expense Ledger
+            </h1>
+            <p class="hidden sm:block text-[11px] text-slateink mt-0.5 tracking-wide">
+              Personal Recordbook
+            </p>
+          </div>
         </div>
 
-        <!-- Right Controls: Currency, Sync Status, Account -->
-        <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Right Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2.5">
           <!-- Currency Switcher -->
           <select
             id="currencySelect"
             aria-label="Select Currency"
-            class="text-xs sm:text-sm font-medium bg-paper border border-borderline rounded-md px-2 py-1.5 text-ink cursor-pointer hover:border-slateink/50 transition-colors"
+            class="text-xs sm:text-sm font-semibold bg-elevated border border-borderline rounded-xl px-2.5 py-1.5 text-ink cursor-pointer hover:border-maroon/40 transition-colors"
           >
             <option value="BDT">৳ BDT</option>
             <option value="USD">$ USD</option>
@@ -172,146 +341,234 @@
             <option value="GBP">£ GBP</option>
           </select>
 
+          <!-- Theme Toggle -->
+          <button
+            id="themeToggleBtn"
+            type="button"
+            aria-label="Toggle Light or Dark Theme"
+            title="Switch Light / Dark Theme"
+            class="p-2 rounded-xl bg-elevated border border-borderline text-slateink hover:text-ink hover:border-maroon/40 transition-colors"
+          >
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="sunIcon" class="hidden w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364l-1.414-1.414M7.05 7.05L5.636 5.636m12.728 0l-1.414 1.414M7.05 16.95l-1.414 1.414M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="moonIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+
           <!-- Sync Status Pill -->
           <button
             id="syncBadge"
             type="button"
-            class="hidden sm:flex items-center gap-1.5 text-xs text-slateink bg-paper border border-borderline hover:border-slateink/40 rounded-md px-2.5 py-1.5 transition-colors cursor-pointer"
-            title="View Sync Details"
+            class="hidden sm:inline-flex items-center gap-2 text-xs font-medium text-slateink bg-elevated border border-borderline hover:border-maroon/40 rounded-xl px-3 py-1.5 transition-colors cursor-pointer"
+            title="View Neon Sync Details"
           >
-            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span class="relative flex h-2 w-2">
+              <span id="syncPing" class="hidden absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping"></span>
+              <span id="syncDot" class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+            </span>
             <span id="syncText">Connecting...</span>
           </button>
 
-          <!-- Sync & Lock Info Button -->
+          <!-- Sync & Lock Button -->
           <button
             id="accountBtn"
             type="button"
-            class="text-xs font-medium text-slateink hover:text-ink bg-paper border border-borderline rounded-md px-2.5 py-1.5 transition-colors flex items-center gap-1.5"
-            title="Sync & Lock"
+            class="text-xs font-semibold text-ink bg-elevated border border-borderline hover:border-maroon/40 rounded-xl px-3 py-1.5 transition-colors flex items-center gap-1.5"
+            title="Neon Sync & Vault Lock"
           >
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-3.5 h-3.5 text-maroon dark:text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
-            <span class="hidden sm:inline">Sync &amp; Lock</span>
+            <span class="hidden md:inline">Vault</span>
           </button>
         </div>
       </div>
     </header>
 
-    <!-- Main Ledger Container -->
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- Main Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
 
-      <!-- Month Navigation & Summary Card -->
-      <section class="bg-surface border border-borderline rounded-lg p-5 sm:p-6 shadow-[0_1px_2px_rgba(28,25,23,0.03)]">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-borderline">
-          <!-- Month Selector -->
-          <div class="flex items-center gap-2">
-            <button
-              id="prevMonthBtn"
-              type="button"
-              aria-label="Previous Month"
-              class="p-2 rounded-md border border-borderline bg-paper hover:bg-borderline/40 text-ink transition-colors"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
+      <!-- 1. SIGNATURE VAULT HERO CARD -->
+      <section class="vault-hero relative rounded-2xl p-5 sm:p-7 text-[#FAF8F5] overflow-hidden animate-fade-up">
+        <div class="vault-grid-overlay absolute inset-0 pointer-events-none"></div>
 
-            <h2 id="currentMonthLabel" class="text-lg sm:text-xl font-semibold tracking-tight text-ink min-w-[160px] text-center">
-              December 2026
-            </h2>
+        <!-- Top Row: Month Selector & Total Spent -->
+        <div class="relative flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-white/15">
+          <!-- Month Switcher -->
+          <div class="space-y-2.5">
+            <div class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E6C48A]">
+              <span>Monthly Statement</span>
+              <span id="monthDeltaBadge" class="hidden normal-case tracking-normal px-2 py-0.5 rounded-full text-[11px] font-mono bg-white/10 text-[#FAF8F5]"></span>
+            </div>
 
-            <button
-              id="nextMonthBtn"
-              type="button"
-              aria-label="Next Month"
-              class="p-2 rounded-md border border-borderline bg-paper hover:bg-borderline/40 text-ink transition-colors"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <div class="inline-flex items-center rounded-xl bg-black/25 border border-white/15 p-1">
+                <button
+                  id="prevMonthBtn"
+                  type="button"
+                  aria-label="Previous Month"
+                  class="p-2 rounded-lg hover:bg-white/10 text-[#FAF8F5] transition-colors"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                  </svg>
+                </button>
 
-            <button
-              id="todayBtn"
-              type="button"
-              class="hidden ml-1 text-xs font-medium text-maroon hover:text-maroon-hover bg-maroon-soft px-2.5 py-1.5 rounded-md transition-colors"
-            >
-              Today
-            </button>
+                <h2 id="currentMonthLabel" class="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#FAF8F5] min-w-[175px] sm:min-w-[205px] text-center px-2">
+                  December 2026
+                </h2>
+
+                <button
+                  id="nextMonthBtn"
+                  type="button"
+                  aria-label="Next Month"
+                  class="p-2 rounded-lg hover:bg-white/10 text-[#FAF8F5] transition-colors"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+
+              <button
+                id="todayBtn"
+                type="button"
+                class="hidden text-xs font-semibold text-[#1B1714] bg-[#E6C48A] hover:bg-[#F0D4A2] px-3 py-2 rounded-xl transition-colors shadow-sm"
+              >
+                Jump to Today
+              </button>
+            </div>
           </div>
 
-          <!-- Monthly Total -->
-          <div class="sm:text-right">
-            <div class="text-xs font-medium uppercase tracking-wider text-slateink mb-0.5">Total Spent</div>
-            <div id="monthlyTotalDisplay" class="text-3xl sm:text-4xl font-semibold font-mono tabular-nums tracking-tight text-ink">
+          <!-- Big Monthly Total -->
+          <div class="md:text-right">
+            <div class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E8DDD1]/70 mb-1">
+              Total Spent
+            </div>
+            <div id="monthlyTotalDisplay" class="text-4xl sm:text-5xl font-bold font-mono tabular-nums tracking-tight text-[#FAF8F5] leading-none">
               ৳ 0
             </div>
           </div>
         </div>
 
-        <!-- Compact Summary Row: Entries, Daily Avg, Monthly Budget -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 text-sm">
-          <div class="flex sm:flex-col justify-between sm:justify-start">
-            <span class="text-xs text-slateink uppercase tracking-wider">Entries</span>
-            <span id="entryCountDisplay" class="font-mono tabular-nums font-medium text-ink sm:mt-0.5">0</span>
+        <!-- Budget Progress Bar (shown when a monthly budget is set) -->
+        <div id="budgetProgressWrap" class="hidden relative pt-5 pb-1">
+          <div class="flex items-center justify-between text-xs mb-2">
+            <span id="budgetProgressLeft" class="text-[#E8DDD1]/85 font-medium"></span>
+            <span id="budgetProgressRight" class="font-mono tabular-nums text-[#E6C48A] font-semibold"></span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-black/35 overflow-hidden p-[2px] border border-white/10">
+            <div
+              id="budgetProgressBar"
+              class="h-full rounded-full transition-all duration-500 ease-out bg-gradient-to-r from-[#D4A359] via-[#E8BA6E] to-[#F4D59E]"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+
+        <!-- 4 Glass Metric Tiles -->
+        <div class="relative grid grid-cols-2 lg:grid-cols-4 gap-3 pt-5">
+          <div class="vault-glass rounded-xl p-3.5">
+            <div class="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#E8DDD1]/65">Entries</div>
+            <div id="entryCountDisplay" class="font-mono tabular-nums text-lg sm:text-xl font-semibold text-[#FAF8F5] mt-1">0</div>
+            <div id="entrySubLabel" class="text-[11px] text-[#E8DDD1]/65 mt-0.5 truncate">No logs yet</div>
           </div>
 
-          <div class="flex sm:flex-col justify-between sm:justify-start">
-            <span class="text-xs text-slateink uppercase tracking-wider">Daily Average</span>
-            <span id="dailyAvgDisplay" class="font-mono tabular-nums font-medium text-ink sm:mt-0.5">৳ 0</span>
+          <div class="vault-glass rounded-xl p-3.5">
+            <div class="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#E8DDD1]/65">Daily Average</div>
+            <div id="dailyAvgDisplay" class="font-mono tabular-nums text-lg sm:text-xl font-semibold text-[#FAF8F5] mt-1">৳ 0</div>
+            <div id="dailyPaceLabel" class="text-[11px] text-[#E8DDD1]/65 mt-0.5 truncate">Across elapsed days</div>
           </div>
 
-          <div class="flex sm:flex-col justify-between sm:justify-start">
-            <div class="flex items-center gap-1.5">
-              <span class="text-xs text-slateink uppercase tracking-wider">Monthly Limit</span>
+          <div class="vault-glass rounded-xl p-3.5">
+            <div class="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#E8DDD1]/65">Top Category</div>
+            <div id="topCategoryDisplay" class="text-base sm:text-lg font-semibold text-[#FAF8F5] mt-1 truncate">—</div>
+            <div id="topCategorySub" class="text-[11px] font-mono tabular-nums text-[#E6C48A] mt-0.5 truncate">No spend yet</div>
+          </div>
+
+          <div class="vault-glass rounded-xl p-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#E8DDD1]/65">Monthly Limit</span>
               <button
                 id="editBudgetBtn"
                 type="button"
-                class="text-xs text-maroon hover:underline font-medium"
+                class="text-[11px] font-semibold text-[#E6C48A] hover:text-white underline underline-offset-2 transition-colors"
               >
                 Set
               </button>
             </div>
 
             <!-- Budget Display -->
-            <div id="budgetDisplayWrap" class="font-mono tabular-nums font-medium text-ink sm:mt-0.5 flex items-center gap-2">
-              <span id="budgetStatusText" class="text-slateink font-sans text-xs">Not set</span>
+            <div id="budgetDisplayWrap" class="mt-1">
+              <span id="budgetStatusText" class="text-xs text-[#E8DDD1]/75">Not set</span>
             </div>
 
-            <!-- Inline Budget Input (hidden by default) -->
-            <form id="budgetForm" class="hidden flex items-center gap-1.5 mt-1">
+            <!-- Inline Budget Input -->
+            <form id="budgetForm" class="hidden flex items-center gap-1.5 mt-1.5">
               <input
                 id="budgetInput"
                 type="number"
                 min="0"
                 step="any"
-                placeholder="e.g. 25000"
-                class="w-28 text-xs font-mono tabular-nums px-2 py-1 border border-borderline rounded bg-paper text-ink"
+                placeholder="25000"
+                class="w-full min-w-0 text-xs font-mono tabular-nums px-2 py-1.5 rounded-lg bg-black/40 border border-white/20 text-white placeholder:text-white/40"
               />
               <button
                 type="submit"
-                class="text-xs bg-maroon hover:bg-maroon-hover text-white px-2.5 py-1 rounded font-medium transition-colors"
+                class="text-xs bg-[#E6C48A] hover:bg-[#F2D5A0] text-[#1B1714] px-2.5 py-1.5 rounded-lg font-semibold transition-colors shrink-0"
               >
                 Save
               </button>
               <button
                 id="cancelBudgetBtn"
                 type="button"
-                class="text-xs text-slateink hover:text-ink px-1.5 py-1"
+                class="text-xs text-[#E8DDD1]/75 hover:text-white px-1 py-1 shrink-0"
               >
-                Cancel
+                ✕
               </button>
             </form>
           </div>
         </div>
       </section>
 
-      <!-- Fast Quick-Add Entry Bar -->
-      <section class="bg-surface border border-borderline rounded-lg p-4 sm:p-5 shadow-[0_1px_2px_rgba(28,25,23,0.03)]">
-        <div class="text-xs font-semibold uppercase tracking-wider text-slateink mb-3">New Entry</div>
-        <form id="addExpenseForm" class="space-y-3">
+      <!-- 2. QUICK-ADD COMMAND BAR -->
+      <section class="atelier-card rounded-2xl p-4 sm:p-5 animate-fade-up" style="animation-delay: 40ms;">
+        <div class="flex items-center justify-between gap-2 mb-3.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-maroon dark:bg-gold"></span>
+            <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-slateink">Quick Entry</h3>
+          </div>
+          <div class="hidden sm:flex items-center gap-2 text-[11px] text-slateink">
+            <span>Shortcuts:</span>
+            <kbd class="px-1.5 py-0.5 rounded bg-elevated border border-borderline font-mono text-[10px] text-ink">N</kbd>
+            <span>new</span>
+            <kbd class="px-1.5 py-0.5 rounded bg-elevated border border-borderline font-mono text-[10px] text-ink">/</kbd>
+            <span>search</span>
+          </div>
+        </div>
+
+        <form id="addExpenseForm" class="space-y-3.5">
+          <!-- Quick Category Picker Chips -->
+          <div id="quickCategoryChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Hidden synced select for accessibility & form state -->
+          <select id="categoryInput" aria-label="Category" class="sr-only">
+            <option value="Food">Food</option>
+            <option value="Groceries">Groceries</option>
+            <option value="Transport">Transport</option>
+            <option value="Rent & Bills">Rent & Bills</option>
+            <option value="Health & Gym">Health & Gym</option>
+            <option value="Tech & Subs">Tech & Subs</option>
+            <option value="Personal">Personal</option>
+            <option value="Other">Other</option>
+          </select>
+
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
             <!-- Description -->
             <div class="sm:col-span-5">
@@ -321,56 +578,41 @@
                 type="text"
                 required
                 autocomplete="off"
-                placeholder="What did you spend on? (e.g., Lunch, Rickshaw)"
-                class="w-full px-3 py-2.5 text-sm bg-paper border border-borderline rounded-md text-ink placeholder:text-slateink/70"
+                placeholder="What did you spend on? (e.g., Cold brew, Rickshaw, Dinner)"
+                class="w-full px-3.5 py-2.5 text-sm bg-elevated border border-borderline rounded-xl text-ink placeholder:text-slateink/70 transition-colors"
               />
             </div>
 
-            <!-- Amount -->
-            <div class="sm:col-span-2">
+            <!-- Amount with Currency Prefix -->
+            <div class="sm:col-span-3 relative">
               <label for="amountInput" class="sr-only">Amount</label>
+              <span id="amountCurrencyPrefix" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-sm font-semibold text-slateink">
+                ৳
+              </span>
               <input
                 id="amountInput"
                 type="number"
                 required
                 min="0.01"
                 step="any"
-                placeholder="Amount"
-                class="w-full px-3 py-2.5 text-sm font-mono tabular-nums bg-paper border border-borderline rounded-md text-ink placeholder:text-slateink/70 placeholder:font-sans"
+                placeholder="0.00"
+                class="w-full pl-8 pr-3.5 py-2.5 text-sm font-mono font-semibold tabular-nums bg-elevated border border-borderline rounded-xl text-ink placeholder:text-slateink/60 transition-colors"
               />
             </div>
 
-            <!-- Category -->
-            <div class="sm:col-span-3">
-              <label for="categoryInput" class="sr-only">Category</label>
-              <select
-                id="categoryInput"
-                class="w-full px-3 py-2.5 text-sm bg-paper border border-borderline rounded-md text-ink cursor-pointer"
-              >
-                <option value="Food">Food</option>
-                <option value="Groceries">Groceries</option>
-                <option value="Transport">Transport</option>
-                <option value="Rent & Bills">Rent & Bills</option>
-                <option value="Health & Gym">Health & Gym</option>
-                <option value="Tech & Subs">Tech & Subs</option>
-                <option value="Personal">Personal</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-
             <!-- Date -->
-            <div class="sm:col-span-2">
+            <div class="sm:col-span-4">
               <label for="dateInput" class="sr-only">Date</label>
               <input
                 id="dateInput"
                 type="date"
                 required
-                class="w-full px-2.5 py-2.5 text-sm font-mono bg-paper border border-borderline rounded-md text-ink"
+                class="w-full px-3.5 py-2.5 text-sm font-mono bg-elevated border border-borderline rounded-xl text-ink transition-colors"
               />
             </div>
           </div>
 
-          <!-- Second Row: Optional Note + Add Button -->
+          <!-- Second Row: Note + Submit -->
           <div class="flex flex-col sm:flex-row gap-3">
             <div class="flex-1">
               <label for="noteInput" class="sr-only">Optional Note</label>
@@ -378,74 +620,115 @@
                 id="noteInput"
                 type="text"
                 autocomplete="off"
-                placeholder="Optional note (e.g., paid via bKash, shared with friends)"
-                class="w-full px-3 py-2 text-sm bg-paper border border-borderline rounded-md text-ink placeholder:text-slateink/60"
+                placeholder="Optional note (e.g., paid via bKash, split with friends, receipt #)"
+                class="w-full px-3.5 py-2.5 text-sm bg-elevated border border-borderline rounded-xl text-ink placeholder:text-slateink/60 transition-colors"
               />
             </div>
             <button
               type="submit"
               id="addEntryBtn"
-              class="px-5 py-2.5 sm:py-2 bg-maroon hover:bg-maroon-hover disabled:opacity-60 text-white text-sm font-medium rounded-md transition-colors whitespace-nowrap flex items-center justify-center gap-1.5 shadow-sm"
+              class="px-6 py-2.5 bg-gradient-to-r from-[#8B1A1A] to-[#A62424] hover:from-[#721414] hover:to-[#8B1A1A] disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-all whitespace-nowrap flex items-center justify-center gap-2 shadow-md shadow-maroon/20 active:scale-[0.99]"
             >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
               </svg>
-              Add Entry
+              <span>Record Entry</span>
             </button>
           </div>
         </form>
       </section>
 
-      <!-- Minimal Category Totals Strip (hidden when empty) -->
-      <section id="categorySummarySection" class="hidden bg-surface border border-borderline rounded-lg px-4 py-3 shadow-[0_1px_2px_rgba(28,25,23,0.03)]">
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slateink">Category Breakdown</span>
-          <button
-            id="exportCsvBtn"
-            type="button"
-            class="text-xs font-medium text-maroon hover:text-maroon-hover flex items-center gap-1 transition-colors"
-          >
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            Export CSV
-          </button>
+      <!-- 3. SPENDING VISUALS BENTO (Daily Rhythm + Category Split) -->
+      <section id="categorySummarySection" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 animate-fade-up" style="animation-delay: 80ms;">
+        <!-- Daily Rhythm Spark-Bar Chart -->
+        <div class="atelier-card rounded-2xl p-5 lg:col-span-7 flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-slateink">Daily Spending Rhythm</h3>
+              <p id="chartHoverReadout" class="text-xs text-slateink mt-1">
+                Hover a bar to inspect daily spend
+              </p>
+            </div>
+            <div id="peakDayPill" class="text-[11px] font-mono tabular-nums px-2.5 py-1 rounded-lg bg-elevated border border-borderline text-ink">
+            </div>
+          </div>
+
+          <div id="dailyChartContainer" class="w-full h-36 flex items-end">
+            <!-- SVG spark-bars rendered dynamically -->
+          </div>
         </div>
-        <div id="categoryTotalsStrip" class="flex flex-wrap gap-2">
-          <!-- Populated dynamically -->
+
+        <!-- Category Distribution Card -->
+        <div class="atelier-card rounded-2xl p-5 lg:col-span-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-slateink">Category Split</h3>
+              <button
+                id="exportCsvBtn"
+                type="button"
+                class="text-xs font-semibold text-maroon dark:text-gold hover:underline flex items-center gap-1 transition-colors"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                Export CSV
+              </button>
+            </div>
+
+            <!-- Proportional Stacked Bar -->
+            <div id="categoryStackedBar" class="w-full h-2.5 rounded-full overflow-hidden flex gap-[2px] bg-elevated mb-4">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Category Chips / Rows -->
+            <div id="categoryTotalsStrip" class="space-y-2 max-h-40 overflow-y-auto no-scrollbar pr-0.5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- The Recordbook Ledger -->
-      <section class="bg-surface border border-borderline rounded-lg shadow-[0_1px_2px_rgba(28,25,23,0.03)] overflow-hidden">
-        <!-- Filter & Search Bar -->
-        <div class="p-4 border-b border-borderline space-y-3 bg-paper/40">
+      <!-- 4. THE RECORDBOOK LEDGER -->
+      <section class="atelier-card rounded-2xl overflow-hidden animate-fade-up" style="animation-delay: 120ms;">
+        <!-- Filter & Search Header -->
+        <div class="p-4 sm:p-5 border-b border-borderline space-y-3.5 bg-elevated/45">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <!-- Search Box -->
-            <div class="relative flex-1 max-w-sm">
-              <svg class="w-4 h-4 text-slateink absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <div class="relative flex-1 max-w-md">
+              <svg class="w-4 h-4 text-slateink absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
               <input
                 id="searchInput"
                 type="text"
-                placeholder="Search description or note..."
-                class="w-full pl-9 pr-3 py-1.5 text-sm bg-surface border border-borderline rounded-md text-ink placeholder:text-slateink/70"
+                placeholder="Search description, note, or category..."
+                class="w-full pl-10 pr-8 py-2 text-sm bg-surface border border-borderline rounded-xl text-ink placeholder:text-slateink/70 transition-colors"
               />
+              <button
+                id="clearSearchBtn"
+                type="button"
+                aria-label="Clear search"
+                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slateink hover:text-ink px-1"
+              >
+                ✕
+              </button>
             </div>
 
-            <!-- Sort Selector -->
-            <div class="flex items-center gap-2 text-xs text-slateink">
-              <span>Sort:</span>
-              <select
-                id="sortSelect"
-                class="bg-surface border border-borderline rounded-md px-2.5 py-1.5 text-xs font-medium text-ink cursor-pointer"
-              >
-                <option value="date-desc">Newest First</option>
-                <option value="date-asc">Oldest First</option>
-                <option value="amount-desc">Highest Amount</option>
-                <option value="amount-asc">Lowest Amount</option>
-              </select>
+            <!-- Sort & Result Count -->
+            <div class="flex items-center justify-between sm:justify-end gap-3 text-xs text-slateink">
+              <span id="filteredSummaryBadge" class="font-mono tabular-nums text-[11px]"></span>
+              <div class="flex items-center gap-2">
+                <span>Sort:</span>
+                <select
+                  id="sortSelect"
+                  class="bg-surface border border-borderline rounded-xl px-3 py-1.5 text-xs font-semibold text-ink cursor-pointer"
+                >
+                  <option value="date-desc">Newest First</option>
+                  <option value="date-asc">Oldest First</option>
+                  <option value="amount-desc">Highest Amount</option>
+                  <option value="amount-asc">Lowest Amount</option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -455,16 +738,16 @@
           </div>
         </div>
 
-        <!-- Ledger Table (Desktop) & List (Mobile) -->
+        <!-- Ledger Table -->
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="border-b border-borderline bg-paper/60 text-[11px] font-semibold uppercase tracking-wider text-slateink">
-                <th class="py-2.5 pl-4 pr-3 w-28">Date</th>
-                <th class="py-2.5 px-3">Description</th>
-                <th class="py-2.5 px-3 hidden sm:table-cell w-36">Category</th>
-                <th class="py-2.5 px-3 text-right w-32">Amount</th>
-                <th class="py-2.5 pl-2 pr-4 text-right w-20">Actions</th>
+              <tr class="border-b border-borderline bg-elevated/30 text-[10px] font-bold uppercase tracking-[0.14em] text-slateink">
+                <th class="py-3 pl-5 pr-3 w-28">Date</th>
+                <th class="py-3 px-3">Entry</th>
+                <th class="py-3 px-3 hidden sm:table-cell w-40">Category</th>
+                <th class="py-3 px-3 text-right w-36">Amount</th>
+                <th class="py-3 pl-2 pr-5 text-right w-24">Actions</th>
               </tr>
             </thead>
             <tbody id="ledgerBody" class="divide-y divide-borderline text-sm">
@@ -474,51 +757,79 @@
         </div>
 
         <!-- Empty State -->
-        <div id="emptyState" class="hidden py-14 px-4 text-center">
-          <p class="text-sm font-medium text-ink">No entries recorded for this month.</p>
-          <p class="text-xs text-slateink mt-1">Use the quick-add bar above to log your first expense.</p>
+        <div id="emptyState" class="hidden py-16 px-4 text-center">
+          <div class="w-14 h-14 mx-auto mb-3.5 rounded-2xl bg-elevated border border-borderline flex items-center justify-center text-maroon dark:text-gold">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <p id="emptyStateTitle" class="font-display text-lg font-semibold text-ink">Blank ledger page</p>
+          <p id="emptyStateSubtitle" class="text-xs text-slateink mt-1 max-w-xs mx-auto">
+            Use the quick entry bar above to log your first expense for this month.
+          </p>
+          <button
+            id="resetFiltersBtn"
+            type="button"
+            class="hidden mt-4 px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-maroon-soft text-maroon dark:text-red-300 hover:bg-maroon hover:text-white transition-colors"
+          >
+            Clear active filters
+          </button>
         </div>
 
         <!-- Loading State -->
-        <div id="loadingState" class="py-12 px-4 text-center">
-          <p class="text-sm text-slateink">Loading your ledger...</p>
+        <div id="loadingState" class="py-14 px-4 text-center">
+          <div class="inline-flex items-center gap-2.5 text-sm text-slateink">
+            <span class="w-4 h-4 rounded-full border-2 border-maroon/30 border-t-maroon animate-spin"></span>
+            <span>Syncing ledger from Neon...</span>
+          </div>
         </div>
       </section>
-
     </main>
+
+    <!-- Minimal Footer -->
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 pb-8 pt-2 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slateink/80">
+      <div class="flex items-center gap-2">
+        <span class="font-display font-semibold text-ink/80">Expense Ledger</span>
+        <span>·</span>
+        <span>Neon PostgreSQL + Vercel</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span>Tip: Press <kbd class="px-1 py-0.5 rounded bg-elevated border border-borderline font-mono text-[10px] text-ink">N</kbd> to log fast</span>
+      </div>
+    </footer>
   </div>
 
   <!-- Edit Expense Modal -->
-  <div id="editModal" class="hidden fixed inset-0 z-50 bg-ink/40 flex items-center justify-center p-4">
-    <div class="bg-surface border border-borderline rounded-lg max-w-md w-full p-5 shadow-lg">
+  <div id="editModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="atelier-card rounded-2xl max-w-md w-full p-5 sm:p-6 animate-modal">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-semibold text-ink">Edit Entry</h3>
-        <button id="closeEditModalBtn" type="button" class="text-slateink hover:text-ink p-1">
+        <h3 class="font-display text-lg font-semibold text-ink">Edit Entry</h3>
+        <button id="closeEditModalBtn" type="button" class="text-slateink hover:text-ink p-1.5 rounded-lg hover:bg-elevated transition-colors">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <form id="editExpenseForm" class="space-y-3">
+      <form id="editExpenseForm" class="space-y-3.5">
         <input type="hidden" id="editId" />
         <div>
-          <label for="editDesc" class="block text-xs font-medium text-slateink mb-1">Description</label>
-          <input id="editDesc" type="text" required class="w-full px-3 py-2 text-sm bg-paper border border-borderline rounded-md text-ink" />
+          <label for="editDesc" class="block text-[11px] font-semibold uppercase tracking-wider text-slateink mb-1">Description</label>
+          <input id="editDesc" type="text" required class="w-full px-3.5 py-2.5 text-sm bg-elevated border border-borderline rounded-xl text-ink" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="editAmount" class="block text-xs font-medium text-slateink mb-1">Amount</label>
-            <input id="editAmount" type="number" required min="0.01" step="any" class="w-full px-3 py-2 text-sm font-mono tabular-nums bg-paper border border-borderline rounded-md text-ink" />
+            <label for="editAmount" class="block text-[11px] font-semibold uppercase tracking-wider text-slateink mb-1">Amount</label>
+            <input id="editAmount" type="number" required min="0.01" step="any" class="w-full px-3.5 py-2.5 text-sm font-mono tabular-nums bg-elevated border border-borderline rounded-xl text-ink" />
           </div>
           <div>
-            <label for="editDate" class="block text-xs font-medium text-slateink mb-1">Date</label>
-            <input id="editDate" type="date" required class="w-full px-2.5 py-2 text-sm font-mono bg-paper border border-borderline rounded-md text-ink" />
+            <label for="editDate" class="block text-[11px] font-semibold uppercase tracking-wider text-slateink mb-1">Date</label>
+            <input id="editDate" type="date" required class="w-full px-3 py-2.5 text-sm font-mono bg-elevated border border-borderline rounded-xl text-ink" />
           </div>
         </div>
         <div>
-          <label for="editCategory" class="block text-xs font-medium text-slateink mb-1">Category</label>
-          <select id="editCategory" class="w-full px-3 py-2 text-sm bg-paper border border-borderline rounded-md text-ink">
+          <label for="editCategory" class="block text-[11px] font-semibold uppercase tracking-wider text-slateink mb-1">Category</label>
+          <select id="editCategory" class="w-full px-3.5 py-2.5 text-sm bg-elevated border border-borderline rounded-xl text-ink">
             <option value="Food">Food</option>
             <option value="Groceries">Groceries</option>
             <option value="Transport">Transport</option>
@@ -530,14 +841,14 @@
           </select>
         </div>
         <div>
-          <label for="editNote" class="block text-xs font-medium text-slateink mb-1">Note (optional)</label>
-          <input id="editNote" type="text" class="w-full px-3 py-2 text-sm bg-paper border border-borderline rounded-md text-ink" />
+          <label for="editNote" class="block text-[11px] font-semibold uppercase tracking-wider text-slateink mb-1">Note (optional)</label>
+          <input id="editNote" type="text" class="w-full px-3.5 py-2.5 text-sm bg-elevated border border-borderline rounded-xl text-ink" />
         </div>
         <div class="flex justify-end gap-2 pt-3 border-t border-borderline">
-          <button id="cancelEditBtn" type="button" class="px-3.5 py-2 text-sm font-medium text-slateink hover:text-ink rounded-md">
+          <button id="cancelEditBtn" type="button" class="px-4 py-2 text-sm font-medium text-slateink hover:text-ink rounded-xl hover:bg-elevated transition-colors">
             Cancel
           </button>
-          <button type="submit" class="px-4 py-2 text-sm font-medium bg-maroon hover:bg-maroon-hover text-white rounded-md transition-colors">
+          <button type="submit" class="px-5 py-2 text-sm font-semibold bg-gradient-to-r from-[#8B1A1A] to-[#A62424] hover:from-[#721414] hover:to-[#8B1A1A] text-white rounded-xl transition-all shadow-sm">
             Save Changes
           </button>
         </div>
@@ -546,67 +857,79 @@
   </div>
 
   <!-- Delete Confirmation Modal -->
-  <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-ink/40 flex items-center justify-center p-4">
-    <div class="bg-surface border border-borderline rounded-lg max-w-sm w-full p-5 shadow-lg">
-      <h3 class="text-base font-semibold text-ink">Delete Entry?</h3>
-      <p id="deleteModalDesc" class="text-sm text-slateink mt-1.5">This action cannot be undone.</p>
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="atelier-card rounded-2xl max-w-sm w-full p-5 sm:p-6 animate-modal">
+      <div class="w-10 h-10 rounded-xl bg-maroon-soft text-maroon dark:text-red-300 flex items-center justify-center mb-3">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+      </div>
+      <h3 class="font-display text-lg font-semibold text-ink">Delete Entry?</h3>
+      <p id="deleteModalDesc" class="text-sm text-slateink mt-1.5 leading-relaxed">This action cannot be undone.</p>
       <div class="flex justify-end gap-2 mt-5">
-        <button id="cancelDeleteBtn" type="button" class="px-3.5 py-2 text-sm font-medium text-slateink hover:text-ink rounded-md">
+        <button id="cancelDeleteBtn" type="button" class="px-4 py-2 text-sm font-medium text-slateink hover:text-ink rounded-xl hover:bg-elevated transition-colors">
           Cancel
         </button>
-        <button id="confirmDeleteBtn" type="button" class="px-4 py-2 text-sm font-medium bg-maroon hover:bg-maroon-hover text-white rounded-md transition-colors">
+        <button id="confirmDeleteBtn" type="button" class="px-4 py-2 text-sm font-semibold bg-maroon hover:bg-maroon-hover text-white rounded-xl transition-colors">
           Delete
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Neon Cloud Sync & Lock Modal -->
-  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-ink/40 flex items-center justify-center p-4">
-    <div class="bg-surface border border-borderline rounded-lg max-w-sm w-full p-5 shadow-lg">
+  <!-- Neon Cloud Sync & Vault Modal -->
+  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="atelier-card rounded-2xl max-w-sm w-full p-5 sm:p-6 animate-modal">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-base font-semibold text-ink">Neon Cloud Sync</h3>
-        <button id="closeAccountModalBtn" type="button" class="text-slateink hover:text-ink p-1">
+        <div class="flex items-center gap-2.5">
+          <img src="/favicon.svg" alt="" class="w-7 h-7 rounded-lg" />
+          <h3 class="font-display text-lg font-semibold text-ink">Neon Cloud Vault</h3>
+        </div>
+        <button id="closeAccountModalBtn" type="button" class="text-slateink hover:text-ink p-1.5 rounded-lg hover:bg-elevated transition-colors">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
-      <p class="text-xs text-slateink leading-relaxed mb-3">
-        Your expense records and budgets are stored in Neon PostgreSQL and synced across any unlocked device.
+      <p class="text-xs text-slateink leading-relaxed mb-4">
+        Your expense records and monthly budgets are stored in Neon PostgreSQL and synced across any unlocked device.
       </p>
-      <div class="bg-paper border border-borderline rounded-md p-3 mb-4 space-y-2 text-xs">
+      <div class="bg-elevated border border-borderline rounded-xl p-3.5 mb-4 space-y-2.5 text-xs">
         <div class="flex items-center justify-between">
-          <span class="text-slateink uppercase tracking-wider text-[11px]">Backend</span>
-          <span class="font-mono text-ink">Neon PostgreSQL</span>
+          <span class="text-slateink uppercase tracking-wider text-[10px] font-semibold">Database</span>
+          <span class="font-mono font-medium text-ink">Neon PostgreSQL</span>
         </div>
         <div class="flex items-center justify-between">
-          <span class="text-slateink uppercase tracking-wider text-[11px]">Last Synced</span>
+          <span class="text-slateink uppercase tracking-wider text-[10px] font-semibold">Last Synced</span>
           <span id="lastSyncedLabel" class="font-mono text-ink">Not synced yet</span>
         </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slateink uppercase tracking-wider text-[10px] font-semibold">Total Records</span>
+          <span id="totalRecordsLabel" class="font-mono text-ink">0 entries</span>
+        </div>
       </div>
-      <div id="syncErrorBox" class="hidden mb-4 text-xs text-maroon bg-maroon-soft border border-maroon/20 rounded-md px-3 py-2 leading-relaxed">
+      <div id="syncErrorBox" class="hidden mb-4 text-xs font-medium text-maroon dark:text-red-300 bg-maroon-soft border border-maroon/25 rounded-xl px-3.5 py-2.5 leading-relaxed">
       </div>
       <div class="flex items-center justify-between gap-2">
         <button
           id="lockLedgerBtn"
           type="button"
-          class="px-3.5 py-2 text-xs font-medium text-maroon bg-maroon-soft hover:bg-maroon hover:text-white rounded-md transition-colors"
+          class="px-3.5 py-2 text-xs font-semibold text-maroon dark:text-red-300 bg-maroon-soft hover:bg-maroon hover:text-white rounded-xl transition-colors"
         >
-          Lock Ledger
+          Lock Vault
         </button>
         <div class="flex items-center gap-2">
           <button
             id="refreshSyncBtn"
             type="button"
-            class="px-3.5 py-2 text-xs font-medium text-ink bg-paper border border-borderline hover:border-slateink/50 rounded-md transition-colors"
+            class="px-3.5 py-2 text-xs font-semibold text-ink bg-elevated border border-borderline hover:border-maroon/40 rounded-xl transition-colors"
           >
             Sync Now
           </button>
           <button
             id="doneAccountBtn"
             type="button"
-            class="px-3.5 py-2 text-xs font-medium bg-ink text-white rounded-md hover:bg-ink/90 transition-colors"
+            class="px-3.5 py-2 text-xs font-semibold bg-ink text-surface rounded-xl hover:opacity-90 transition-opacity"
           >
             Done
           </button>
@@ -615,26 +938,61 @@
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-ink text-white text-xs sm:text-sm px-4 py-2.5 rounded-md shadow-md transition-opacity">
-    Saved
+  <!-- Floating Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-[#1B1714] dark:bg-[#FAF8F5] text-[#FAF8F5] dark:text-[#1B1714] text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl border border-white/10 dark:border-black/10 flex items-center gap-2">
+    <span class="w-1.5 h-1.5 rounded-full bg-[#D4A359]"></span>
+    <span id="toastText">Saved</span>
   </div>
 
   <!-- Application Logic (Neon + Vercel API) -->
   <script type="module">
     // =========================================================
-    // 1. Constants & Application State
+    // 1. Category Metadata, Currencies & State
     // =========================================================
-    const CATEGORIES = [
-      'Food',
-      'Groceries',
-      'Transport',
-      'Rent & Bills',
-      'Health & Gym',
-      'Tech & Subs',
-      'Personal',
-      'Other'
-    ];
+    const CATEGORY_META = {
+      'Food': {
+        color: '#D95D39',
+        bg: 'rgba(217, 93, 57, 0.14)',
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M6 10V6a2 2 0 012-2h8a2 2 0 012 2v4m-2 0v7a3 3 0 01-3 3h-2a3 3 0 01-3-3v-7" />'
+      },
+      'Groceries': {
+        color: '#2D8A68',
+        bg: 'rgba(45, 138, 104, 0.14)',
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 2.3a1 1 0 00.7 1.7H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />'
+      },
+      'Transport': {
+        color: '#3B74B8',
+        bg: 'rgba(59, 116, 184, 0.14)',
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 17h8m-9-4h10l1.5 4.5a1 1 0 01-.95 1.3H6.45a1 1 0 01-.95-1.3L7 13zm1-6h8l2 6H6l2-6z" />'
+      },
+      'Rent & Bills': {
+        color: '#A52424',
+        bg: 'rgba(165, 36, 36, 0.14)',
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />'
+      },
+      'Health & Gym': {
+        color: '#1E8A8A',
+        bg: 'rgba(30, 138, 138, 0.14)',
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />'
+      },
+      'Tech & Subs': {
+        color: '#7C5CE0',
+        bg: 'rgba(124, 92, 224, 0.14)',
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />'
+      },
+      'Personal': {
+        color: '#C98A2E',
+        bg: 'rgba(201, 138, 46, 0.15)',
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />'
+      },
+      'Other': {
+        color: '#84786D',
+        bg: 'rgba(132, 120, 109, 0.15)',
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z" />'
+      }
+    };
+
+    const CATEGORIES = Object.keys(CATEGORY_META);
 
     const CURRENCY_SYMBOLS = {
       BDT: '৳',
@@ -649,14 +1007,16 @@
       loadingData: true,
       lastSyncedAt: null,
       viewYear: now.getFullYear(),
-      viewMonth: now.getMonth(), // 0-indexed (0 = Jan, 11 = Dec)
+      viewMonth: now.getMonth(),
       currency: 'BDT',
-      budgets: {}, // { "2026-12": 25000 }
+      budgets: {},
       expenses: [],
       searchQuery: '',
       selectedCategory: 'All',
+      activeAddCategory: 'Food',
       sortBy: 'date-desc',
-      pendingDeleteId: null
+      pendingDeleteId: null,
+      displayedTotal: 0
     };
 
     // =========================================================
@@ -665,6 +1025,7 @@
     const els = {
       bootScreen: document.getElementById('bootScreen'),
       lockScreen: document.getElementById('lockScreen'),
+      lockCard: document.getElementById('lockCard'),
       lockSubtitle: document.getElementById('lockSubtitle'),
       lockError: document.getElementById('lockError'),
       unlockForm: document.getElementById('unlockForm'),
@@ -674,12 +1035,17 @@
       appShell: document.getElementById('appShell'),
 
       currencySelect: document.getElementById('currencySelect'),
+      themeToggleBtn: document.getElementById('themeToggleBtn'),
+      sunIcon: document.getElementById('sunIcon'),
+      moonIcon: document.getElementById('moonIcon'),
       syncBadge: document.getElementById('syncBadge'),
+      syncPing: document.getElementById('syncPing'),
       syncDot: document.getElementById('syncDot'),
       syncText: document.getElementById('syncText'),
       accountBtn: document.getElementById('accountBtn'),
       accountModal: document.getElementById('accountModal'),
       lastSyncedLabel: document.getElementById('lastSyncedLabel'),
+      totalRecordsLabel: document.getElementById('totalRecordsLabel'),
       syncErrorBox: document.getElementById('syncErrorBox'),
       refreshSyncBtn: document.getElementById('refreshSyncBtn'),
       lockLedgerBtn: document.getElementById('lockLedgerBtn'),
@@ -690,9 +1056,18 @@
       nextMonthBtn: document.getElementById('nextMonthBtn'),
       todayBtn: document.getElementById('todayBtn'),
       currentMonthLabel: document.getElementById('currentMonthLabel'),
+      monthDeltaBadge: document.getElementById('monthDeltaBadge'),
       monthlyTotalDisplay: document.getElementById('monthlyTotalDisplay'),
+      budgetProgressWrap: document.getElementById('budgetProgressWrap'),
+      budgetProgressLeft: document.getElementById('budgetProgressLeft'),
+      budgetProgressRight: document.getElementById('budgetProgressRight'),
+      budgetProgressBar: document.getElementById('budgetProgressBar'),
       entryCountDisplay: document.getElementById('entryCountDisplay'),
+      entrySubLabel: document.getElementById('entrySubLabel'),
       dailyAvgDisplay: document.getElementById('dailyAvgDisplay'),
+      dailyPaceLabel: document.getElementById('dailyPaceLabel'),
+      topCategoryDisplay: document.getElementById('topCategoryDisplay'),
+      topCategorySub: document.getElementById('topCategorySub'),
 
       editBudgetBtn: document.getElementById('editBudgetBtn'),
       budgetDisplayWrap: document.getElementById('budgetDisplayWrap'),
@@ -702,6 +1077,8 @@
       cancelBudgetBtn: document.getElementById('cancelBudgetBtn'),
 
       addExpenseForm: document.getElementById('addExpenseForm'),
+      quickCategoryChips: document.getElementById('quickCategoryChips'),
+      amountCurrencyPrefix: document.getElementById('amountCurrencyPrefix'),
       addEntryBtn: document.getElementById('addEntryBtn'),
       descInput: document.getElementById('descInput'),
       amountInput: document.getElementById('amountInput'),
@@ -710,14 +1087,23 @@
       noteInput: document.getElementById('noteInput'),
 
       categorySummarySection: document.getElementById('categorySummarySection'),
+      chartHoverReadout: document.getElementById('chartHoverReadout'),
+      peakDayPill: document.getElementById('peakDayPill'),
+      dailyChartContainer: document.getElementById('dailyChartContainer'),
+      categoryStackedBar: document.getElementById('categoryStackedBar'),
       categoryTotalsStrip: document.getElementById('categoryTotalsStrip'),
       exportCsvBtn: document.getElementById('exportCsvBtn'),
 
       searchInput: document.getElementById('searchInput'),
+      clearSearchBtn: document.getElementById('clearSearchBtn'),
+      filteredSummaryBadge: document.getElementById('filteredSummaryBadge'),
       sortSelect: document.getElementById('sortSelect'),
       categoryFilterPills: document.getElementById('categoryFilterPills'),
       ledgerBody: document.getElementById('ledgerBody'),
       emptyState: document.getElementById('emptyState'),
+      emptyStateTitle: document.getElementById('emptyStateTitle'),
+      emptyStateSubtitle: document.getElementById('emptyStateSubtitle'),
+      resetFiltersBtn: document.getElementById('resetFiltersBtn'),
       loadingState: document.getElementById('loadingState'),
 
       editModal: document.getElementById('editModal'),
@@ -736,14 +1122,47 @@
       cancelDeleteBtn: document.getElementById('cancelDeleteBtn'),
       confirmDeleteBtn: document.getElementById('confirmDeleteBtn'),
 
-      toast: document.getElementById('toast')
+      toast: document.getElementById('toast'),
+      toastText: document.getElementById('toastText')
     };
 
     // =========================================================
-    // 3. Utility Helpers
+    // 3. Theme Handling
+    // =========================================================
+    function syncThemeIcons() {
+      const isDark = document.documentElement.classList.contains('dark');
+      els.sunIcon.classList.toggle('hidden', !isDark);
+      els.moonIcon.classList.toggle('hidden', isDark);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      const theme = isDark ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      try {
+        localStorage.setItem('expense-ledger-theme', theme);
+      } catch {}
+      syncThemeIcons();
+      renderAll();
+    }
+
+    syncThemeIcons();
+
+    // =========================================================
+    // 4. Utility Helpers
     // =========================================================
     function getMonthKey(year, month) {
       return `${year}-${String(month + 1).padStart(2, '0')}`;
+    }
+
+    function getPrevMonthKey(year, month) {
+      let y = year;
+      let m = month - 1;
+      if (m < 0) {
+        m = 11;
+        y -= 1;
+      }
+      return getMonthKey(y, m);
     }
 
     function formatCurrency(amount) {
@@ -757,11 +1176,26 @@
       return `${symbol} ${formatted}`;
     }
 
+    function formatCompactCurrency(amount) {
+      const symbol = CURRENCY_SYMBOLS[state.currency] || '৳';
+      const num = Number(amount) || 0;
+      if (num >= 1000000) return `${symbol}${(num / 1000000).toFixed(1)}M`;
+      if (num >= 10000) return `${symbol}${(num / 1000).toFixed(1)}k`;
+      return formatCurrency(num);
+    }
+
     function formatDisplayDate(isoDate) {
       if (!isoDate) return '';
       const [y, m, d] = isoDate.split('-').map(Number);
       const dateObj = new Date(y, m - 1, d);
       return dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function formatWeekday(isoDate) {
+      if (!isoDate) return '';
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dateObj = new Date(y, m - 1, d);
+      return dateObj.toLocaleDateString('en-US', { weekday: 'short' });
     }
 
     function getDefaultDateForView() {
@@ -785,21 +1219,57 @@
         .replace(/'/g, '&#039;');
     }
 
+    function getCategoryMeta(cat) {
+      return CATEGORY_META[cat] || CATEGORY_META.Other;
+    }
+
+    let totalAnimFrame = null;
+    function animateMonthlyTotal(target) {
+      cancelAnimationFrame(totalAnimFrame);
+      const startVal = state.displayedTotal || 0;
+      const diff = target - startVal;
+      if (Math.abs(diff) < 0.01) {
+        state.displayedTotal = target;
+        els.monthlyTotalDisplay.textContent = formatCurrency(target);
+        return;
+      }
+      const duration = 360;
+      const startTime = performance.now();
+
+      function tick(nowTime) {
+        const t = Math.min(1, (nowTime - startTime) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const current = startVal + diff * eased;
+        state.displayedTotal = current;
+        els.monthlyTotalDisplay.textContent = formatCurrency(t < 1 ? Math.round(current) : target);
+        if (t < 1) {
+          totalAnimFrame = requestAnimationFrame(tick);
+        } else {
+          state.displayedTotal = target;
+          els.monthlyTotalDisplay.textContent = formatCurrency(target);
+        }
+      }
+      totalAnimFrame = requestAnimationFrame(tick);
+    }
+
     let toastTimer = null;
     function showToast(message) {
-      els.toast.textContent = message;
+      els.toastText.textContent = message;
       els.toast.classList.remove('hidden');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         els.toast.classList.add('hidden');
-      }, 2400);
+      }, 2500);
     }
 
     function setSyncStatus(status, text, errorDetail = '') {
       els.syncText.textContent = text;
-      els.syncDot.classList.remove('bg-emerald-600', 'bg-amber-500', 'bg-red-600');
+      els.syncDot.classList.remove('bg-emerald-500', 'bg-amber-500', 'bg-red-500');
+      els.syncPing.classList.add('hidden');
+
       if (status === 'synced') {
-        els.syncDot.classList.add('bg-emerald-600');
+        els.syncDot.classList.add('bg-emerald-500');
+        els.syncPing.classList.remove('hidden');
         els.syncErrorBox.classList.add('hidden');
         els.syncErrorBox.textContent = '';
         state.lastSyncedAt = new Date();
@@ -811,7 +1281,7 @@
       } else if (status === 'syncing') {
         els.syncDot.classList.add('bg-amber-500');
       } else {
-        els.syncDot.classList.add('bg-red-600');
+        els.syncDot.classList.add('bg-red-500');
         if (errorDetail) {
           els.syncErrorBox.textContent = errorDetail;
           els.syncErrorBox.classList.remove('hidden');
@@ -819,7 +1289,7 @@
       }
     }
 
-    function showLockError(message) {
+    function showLockError(message, shake = false) {
       if (!message) {
         els.lockError.classList.add('hidden');
         els.lockError.textContent = '';
@@ -827,6 +1297,11 @@
       }
       els.lockError.textContent = message;
       els.lockError.classList.remove('hidden');
+      if (shake) {
+        els.lockCard.classList.remove('animate-shake');
+        void els.lockCard.offsetWidth;
+        els.lockCard.classList.add('animate-shake');
+      }
     }
 
     function showLockScreen(errorMessage = '') {
@@ -853,7 +1328,7 @@
     }
 
     // =========================================================
-    // 4. API Client
+    // 5. API Client
     // =========================================================
     class ApiError extends Error {
       constructor(message, status) {
@@ -892,15 +1367,52 @@
     }
 
     // =========================================================
-    // 5. Rendering Logic
+    // 6. Rendering Logic
     // =========================================================
     function getActiveMonthExpenses() {
       const prefix = getMonthKey(state.viewYear, state.viewMonth);
       return state.expenses.filter(item => item.date && item.date.startsWith(prefix));
     }
 
+    function renderQuickCategoryChips() {
+      els.categoryInput.value = state.activeAddCategory;
+      els.quickCategoryChips.innerHTML = CATEGORIES.map(cat => {
+        const meta = getCategoryMeta(cat);
+        const active = state.activeAddCategory === cat;
+        const style = active
+          ? `background:${meta.color}; color:#FFFFFF; border-color:${meta.color};`
+          : '';
+        const classes = active
+          ? 'shadow-sm'
+          : 'bg-elevated text-slateink border-borderline hover:text-ink hover:border-slateink/40';
+        return `
+          <button
+            type="button"
+            data-quick-cat="${escapeHtml(cat)}"
+            style="${style}"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition-all ${classes}"
+          >
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              ${meta.icon}
+            </svg>
+            <span>${escapeHtml(cat)}</span>
+          </button>
+        `;
+      }).join('');
+
+      els.quickCategoryChips.querySelectorAll('[data-quick-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeAddCategory = btn.getAttribute('data-quick-cat');
+          renderQuickCategoryChips();
+        });
+      });
+    }
+
     function renderAll() {
+      const symbol = CURRENCY_SYMBOLS[state.currency] || '৳';
       els.currencySelect.value = state.currency;
+      els.amountCurrencyPrefix.textContent = symbol;
+      els.totalRecordsLabel.textContent = `${state.expenses.length} ${state.expenses.length === 1 ? 'entry' : 'entries'}`;
 
       // 1. Month Header
       const monthDate = new Date(state.viewYear, state.viewMonth, 1);
@@ -913,77 +1425,209 @@
       const isCurrentMonth = state.viewYear === today.getFullYear() && state.viewMonth === today.getMonth();
       els.todayBtn.classList.toggle('hidden', isCurrentMonth);
 
-      // Update default date input if it doesn't match the active month
       const activePrefix = getMonthKey(state.viewYear, state.viewMonth);
       if (!els.dateInput.value || !els.dateInput.value.startsWith(activePrefix)) {
         els.dateInput.value = getDefaultDateForView();
       }
 
-      // 2. Summary Stats for Active Month
+      // 2. Hero Stats & Month-over-Month Delta
       const monthExpenses = getActiveMonthExpenses();
       const totalSpent = monthExpenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
-      els.monthlyTotalDisplay.textContent = formatCurrency(totalSpent);
+      animateMonthlyTotal(totalSpent);
+
+      const prevPrefix = getPrevMonthKey(state.viewYear, state.viewMonth);
+      const prevTotal = state.expenses
+        .filter(item => item.date && item.date.startsWith(prevPrefix))
+        .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+
+      if (prevTotal > 0 && totalSpent > 0) {
+        const pct = Math.round(((totalSpent - prevTotal) / prevTotal) * 100);
+        const arrow = pct > 0 ? '↑' : pct < 0 ? '↓' : '→';
+        els.monthDeltaBadge.textContent = `${arrow} ${Math.abs(pct)}% vs last mo`;
+        els.monthDeltaBadge.classList.remove('hidden');
+      } else {
+        els.monthDeltaBadge.classList.add('hidden');
+      }
+
       els.entryCountDisplay.textContent = String(monthExpenses.length);
+      const uniqueDays = new Set(monthExpenses.map(e => e.date)).size;
+      els.entrySubLabel.textContent =
+        monthExpenses.length > 0
+          ? `Across ${uniqueDays} active ${uniqueDays === 1 ? 'day' : 'days'}`
+          : 'No logs yet';
 
-      // Daily average: divide by days elapsed if current month, else total days in that month
       const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
-      const divisor = isCurrentMonth ? Math.max(1, today.getDate()) : daysInMonth;
-      els.dailyAvgDisplay.textContent = formatCurrency(totalSpent / divisor);
+      const elapsedDays = isCurrentMonth ? Math.max(1, today.getDate()) : daysInMonth;
+      const dailyAvg = totalSpent / elapsedDays;
+      els.dailyAvgDisplay.textContent = formatCurrency(dailyAvg);
+      els.dailyPaceLabel.textContent = isCurrentMonth
+        ? `Day ${elapsedDays} of ${daysInMonth}`
+        : `${daysInMonth}-day month average`;
 
-      // Budget / Limit Display
+      // Top Category Tile
+      const catTotals = {};
+      monthExpenses.forEach(item => {
+        const cat = item.category || 'Other';
+        catTotals[cat] = (catTotals[cat] || 0) + (Number(item.amount) || 0);
+      });
+      const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+      if (sortedCats.length > 0 && totalSpent > 0) {
+        const [topName, topAmt] = sortedCats[0];
+        const share = Math.round((topAmt / totalSpent) * 100);
+        els.topCategoryDisplay.textContent = topName;
+        els.topCategorySub.textContent = `${formatCompactCurrency(topAmt)} · ${share}%`;
+      } else {
+        els.topCategoryDisplay.textContent = '—';
+        els.topCategorySub.textContent = 'No spend yet';
+      }
+
+      // Budget / Monthly Limit & Progress Bar
       const budgetLimit = state.budgets[activePrefix];
       if (budgetLimit && budgetLimit > 0) {
         const remaining = budgetLimit - totalSpent;
+        const pctUsed = Math.round((totalSpent / budgetLimit) * 100);
+        const clampedPct = Math.min(100, Math.max(0, (totalSpent / budgetLimit) * 100));
+
         els.editBudgetBtn.textContent = 'Edit';
+        els.budgetProgressWrap.classList.remove('hidden');
+        els.budgetProgressBar.style.width = `${clampedPct}%`;
+
         if (remaining >= 0) {
-          els.budgetStatusText.className = 'font-mono tabular-nums font-medium text-ink';
-          els.budgetStatusText.innerHTML = `${formatCurrency(remaining)} <span class="font-sans text-xs font-normal text-slateink">left of ${formatCurrency(budgetLimit)}</span>`;
+          const daysLeft = isCurrentMonth ? Math.max(1, daysInMonth - today.getDate() + 1) : 1;
+          els.budgetStatusText.className = 'font-mono tabular-nums text-base sm:text-lg font-semibold text-[#FAF8F5] block';
+          els.budgetStatusText.innerHTML = `${formatCompactCurrency(remaining)} <span class="block font-sans text-[11px] font-normal text-[#E8DDD1]/70">left of ${formatCompactCurrency(budgetLimit)}</span>`;
+          els.budgetProgressLeft.textContent = isCurrentMonth
+            ? `Safe pace: ${formatCurrency(remaining / daysLeft)} / day remaining`
+            : `Under limit by ${formatCurrency(remaining)}`;
+          els.budgetProgressRight.textContent = `${pctUsed}% used`;
+          els.budgetProgressBar.className = 'h-full rounded-full transition-all duration-500 ease-out bg-gradient-to-r from-[#D4A359] via-[#E8BA6E] to-[#F4D59E]';
         } else {
-          els.budgetStatusText.className = 'font-mono tabular-nums font-medium text-maroon';
-          els.budgetStatusText.innerHTML = `${formatCurrency(Math.abs(remaining))} <span class="font-sans text-xs font-normal text-maroon">over ${formatCurrency(budgetLimit)}</span>`;
+          els.budgetStatusText.className = 'font-mono tabular-nums text-base sm:text-lg font-semibold text-[#FCA5A5] block';
+          els.budgetStatusText.innerHTML = `${formatCompactCurrency(Math.abs(remaining))} <span class="block font-sans text-[11px] font-normal text-[#FCA5A5]/85">over ${formatCompactCurrency(budgetLimit)}</span>`;
+          els.budgetProgressLeft.textContent = `Exceeded monthly limit by ${formatCurrency(Math.abs(remaining))}`;
+          els.budgetProgressRight.textContent = `${pctUsed}% used`;
+          els.budgetProgressBar.className = 'h-full rounded-full transition-all duration-500 ease-out bg-gradient-to-r from-[#EF4444] to-[#F87171]';
         }
       } else {
         els.editBudgetBtn.textContent = 'Set';
-        els.budgetStatusText.className = 'text-slateink font-sans text-xs font-normal';
-        els.budgetStatusText.textContent = 'Not set';
+        els.budgetProgressWrap.classList.add('hidden');
+        els.budgetStatusText.className = 'text-xs text-[#E8DDD1]/70 block mt-1';
+        els.budgetStatusText.textContent = 'No cap configured';
       }
 
-      // 3. Category Breakdown Strip
-      renderCategoryBreakdown(monthExpenses);
+      // 3. Quick Category Chips
+      renderQuickCategoryChips();
 
-      // 4. Category Filter Pills
-      renderCategoryFilterPills();
+      // 4. Visual Analytics (Daily Chart + Category Split)
+      renderAnalytics(monthExpenses, sortedCats, totalSpent, daysInMonth);
 
-      // 5. Filtered & Sorted Ledger Rows
+      // 5. Category Filter Pills
+      renderCategoryFilterPills(catTotals);
+
+      // 6. Ledger Table
       renderLedgerTable(monthExpenses);
     }
 
-    function renderCategoryBreakdown(monthExpenses) {
-      const totals = {};
-      monthExpenses.forEach(item => {
-        const cat = item.category || 'Other';
-        totals[cat] = (totals[cat] || 0) + (Number(item.amount) || 0);
-      });
-
-      const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
-      if (entries.length === 0) {
+    function renderAnalytics(monthExpenses, sortedCats, totalSpent, daysInMonth) {
+      if (monthExpenses.length === 0) {
         els.categorySummarySection.classList.add('hidden');
         return;
       }
 
       els.categorySummarySection.classList.remove('hidden');
-      els.categoryTotalsStrip.innerHTML = entries
-        .map(([cat, amount]) => `
+
+      // A. Daily Spending Rhythm Bar Chart (Pure SVG)
+      const dailyTotals = Array(daysInMonth).fill(0);
+      monthExpenses.forEach(item => {
+        if (!item.date) return;
+        const dayNum = Number(item.date.split('-')[2]);
+        if (dayNum >= 1 && dayNum <= daysInMonth) {
+          dailyTotals[dayNum - 1] += Number(item.amount) || 0;
+        }
+      });
+
+      const maxDaily = Math.max(...dailyTotals, 1);
+      const peakIdx = dailyTotals.indexOf(maxDaily);
+      const monthShort = new Date(state.viewYear, state.viewMonth, 1).toLocaleDateString('en-US', { month: 'short' });
+      els.peakDayPill.textContent = `Peak: ${monthShort} ${peakIdx + 1} · ${formatCompactCurrency(maxDaily)}`;
+      els.chartHoverReadout.textContent = 'Hover any bar to inspect daily spend';
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const emptyFill = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(27,23,20,0.06)';
+      const barFill = isDark ? '#C9943E' : '#8B1A1A';
+      const peakFill = isDark ? '#F0C674' : '#B52B2B';
+      const axisColor = isDark ? '#8C8177' : '#84786D';
+
+      const svgW = 560;
+      const svgH = 132;
+      const padBottom = 22;
+      const chartH = svgH - padBottom - 8;
+      const step = svgW / daysInMonth;
+      const barW = Math.max(6, step - 4);
+
+      const barsMarkup = dailyTotals.map((amt, i) => {
+        const day = i + 1;
+        const x = i * step + (step - barW) / 2;
+        const h = amt > 0 ? Math.max(8, (amt / maxDaily) * chartH) : 4;
+        const y = chartH - h + 6;
+        const fill = amt === 0 ? emptyFill : i === peakIdx ? peakFill : barFill;
+        const opacity = amt === 0 ? '1' : i === peakIdx ? '1' : '0.82';
+        const showTick = day === 1 || day === 8 || day === 15 || day === 22 || day === daysInMonth;
+        return `
+          <g class="cursor-pointer" data-day-bar="${day}" data-day-amt="${amt}">
+            <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="3.5" fill="${fill}" opacity="${opacity}" class="spark-bar" />
+            ${showTick ? `<text x="${(x + barW / 2).toFixed(1)}" y="${svgH - 4}" text-anchor="middle" fill="${axisColor}" font-size="10" font-family="JetBrains Mono, monospace">${day}</text>` : ''}
+          </g>
+        `;
+      }).join('');
+
+      els.dailyChartContainer.innerHTML = `
+        <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full h-full overflow-visible" preserveAspectRatio="none">
+          <line x1="0" y1="${chartH + 6}" x2="${svgW}" y2="${chartH + 6}" stroke="${emptyFill}" stroke-width="1" />
+          ${barsMarkup}
+        </svg>
+      `;
+
+      els.dailyChartContainer.querySelectorAll('[data-day-bar]').forEach(g => {
+        g.addEventListener('mouseenter', () => {
+          const day = g.getAttribute('data-day-bar');
+          const amt = Number(g.getAttribute('data-day-amt') || 0);
+          els.chartHoverReadout.textContent = amt > 0
+            ? `${monthShort} ${day}: ${formatCurrency(amt)}`
+            : `${monthShort} ${day}: No spending`;
+        });
+      });
+
+      // B. Proportional Stacked Category Bar
+      els.categoryStackedBar.innerHTML = sortedCats.map(([cat, amount]) => {
+        const meta = getCategoryMeta(cat);
+        const pct = Math.max(2, (amount / Math.max(totalSpent, 1)) * 100);
+        return `<div title="${escapeHtml(cat)}: ${formatCurrency(amount)}" style="width:${pct.toFixed(2)}%; background:${meta.color};" class="h-full first:rounded-l-full last:rounded-r-full transition-all duration-300"></div>`;
+      }).join('');
+
+      // C. Category Breakdown Rows (clickable to filter!)
+      els.categoryTotalsStrip.innerHTML = sortedCats.map(([cat, amount]) => {
+        const meta = getCategoryMeta(cat);
+        const pct = Math.round((amount / Math.max(totalSpent, 1)) * 100);
+        const isSelected = state.selectedCategory === cat;
+        const rowRing = isSelected
+          ? 'border-maroon/50 bg-maroon-soft'
+          : 'border-transparent hover:bg-elevated/80';
+        return `
           <button
             type="button"
             data-cat-jump="${escapeHtml(cat)}"
-            class="inline-flex items-center gap-2 px-2.5 py-1 rounded border border-borderline bg-paper hover:border-maroon/40 text-xs transition-colors"
+            class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border text-xs transition-colors ${rowRing}"
           >
-            <span class="text-slateink">${escapeHtml(cat)}</span>
-            <span class="font-mono tabular-nums font-medium text-ink">${formatCurrency(amount)}</span>
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${meta.color};"></span>
+              <span class="font-medium text-ink truncate">${escapeHtml(cat)}</span>
+              <span class="text-[11px] font-mono text-slateink">${pct}%</span>
+            </div>
+            <span class="font-mono tabular-nums font-semibold text-ink shrink-0">${formatCurrency(amount)}</span>
           </button>
-        `)
-        .join('');
+        `;
+      }).join('');
 
       els.categoryTotalsStrip.querySelectorAll('[data-cat-jump]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -994,25 +1638,29 @@
       });
     }
 
-    function renderCategoryFilterPills() {
+    function renderCategoryFilterPills(catTotals = {}) {
       const pills = ['All', ...CATEGORIES];
-      els.categoryFilterPills.innerHTML = pills
-        .map(cat => {
-          const isActive = state.selectedCategory === cat;
-          const activeClasses = isActive
-            ? 'bg-ink text-white border-ink'
-            : 'bg-surface text-slateink border-borderline hover:text-ink hover:border-slateink/40';
-          return `
-            <button
-              type="button"
-              data-filter-cat="${escapeHtml(cat)}"
-              class="px-2.5 py-1 rounded-md border text-xs font-medium whitespace-nowrap transition-colors ${activeClasses}"
-            >
-              ${escapeHtml(cat)}
-            </button>
-          `;
-        })
-        .join('');
+      els.categoryFilterPills.innerHTML = pills.map(cat => {
+        const isActive = state.selectedCategory === cat;
+        const meta = cat === 'All' ? null : getCategoryMeta(cat);
+        const hasSpend = cat === 'All' || (catTotals[cat] || 0) > 0;
+        const activeClasses = isActive
+          ? 'bg-ink text-surface border-ink shadow-sm'
+          : 'bg-surface text-slateink border-borderline hover:text-ink hover:border-slateink/40';
+        const dot = meta
+          ? `<span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${meta.color}; opacity:${hasSpend ? 1 : 0.4};"></span>`
+          : '';
+        return `
+          <button
+            type="button"
+            data-filter-cat="${escapeHtml(cat)}"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition-all ${activeClasses}"
+          >
+            ${dot}
+            <span>${escapeHtml(cat)}</span>
+          </button>
+        `;
+      }).join('');
 
       els.categoryFilterPills.querySelectorAll('[data-filter-cat]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1023,16 +1671,21 @@
     }
 
     function renderLedgerTable(monthExpenses) {
+      els.clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+
       if (state.loadingData) {
         els.loadingState.classList.remove('hidden');
         els.emptyState.classList.add('hidden');
         els.ledgerBody.innerHTML = '';
+        els.filteredSummaryBadge.textContent = '';
         return;
       }
 
       els.loadingState.classList.add('hidden');
 
       const q = state.searchQuery.trim().toLowerCase();
+      const hasActiveFilters = Boolean(q || state.selectedCategory !== 'All');
+
       let filtered = monthExpenses.filter(item => {
         const matchesCat = state.selectedCategory === 'All' || item.category === state.selectedCategory;
         const matchesSearch =
@@ -1061,43 +1714,81 @@
         return 0;
       });
 
+      if (hasActiveFilters && filtered.length > 0) {
+        const filteredTotal = filtered.reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
+        els.filteredSummaryBadge.textContent = `${filtered.length} shown · ${formatCurrency(filteredTotal)}`;
+      } else {
+        els.filteredSummaryBadge.textContent = filtered.length > 0 ? `${filtered.length} entries` : '';
+      }
+
       if (filtered.length === 0) {
         els.ledgerBody.innerHTML = '';
         els.emptyState.classList.remove('hidden');
+        if (hasActiveFilters && monthExpenses.length > 0) {
+          els.emptyStateTitle.textContent = 'No matching entries';
+          els.emptyStateSubtitle.textContent = 'Try adjusting your search keyword or switching category filters.';
+          els.resetFiltersBtn.classList.remove('hidden');
+        } else {
+          els.emptyStateTitle.textContent = 'Blank ledger page';
+          els.emptyStateSubtitle.textContent = 'Use the quick entry bar above to log your first expense for this month.';
+          els.resetFiltersBtn.classList.add('hidden');
+        }
         return;
       }
 
       els.emptyState.classList.add('hidden');
-      els.ledgerBody.innerHTML = filtered
-        .map(item => `
-          <tr class="hover:bg-paper/70 transition-colors group">
-            <td class="py-3 pl-4 pr-3 font-mono text-xs text-slateink whitespace-nowrap align-top">
-              ${formatDisplayDate(item.date)}
+      els.ledgerBody.innerHTML = filtered.map(item => {
+        const cat = item.category || 'Other';
+        const meta = getCategoryMeta(cat);
+        return `
+          <tr class="hover:bg-elevated/60 transition-colors group">
+            <td class="py-3.5 pl-5 pr-3 whitespace-nowrap align-middle">
+              <div class="font-mono text-xs font-semibold text-ink">${formatDisplayDate(item.date)}</div>
+              <div class="text-[11px] text-slateink">${formatWeekday(item.date)}</div>
             </td>
-            <td class="py-3 px-3 align-top">
-              <div class="font-medium text-ink leading-snug">${escapeHtml(item.description)}</div>
-              ${item.note ? `<div class="text-xs text-slateink mt-0.5 leading-snug">${escapeHtml(item.note)}</div>` : ''}
-              <div class="sm:hidden mt-1">
-                <span class="inline-block text-[11px] px-2 py-0.5 rounded bg-paper border border-borderline text-slateink">
-                  ${escapeHtml(item.category || 'Other')}
-                </span>
+            <td class="py-3.5 px-3 align-middle">
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                  style="background:${meta.bg}; color:${meta.color};"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    ${meta.icon}
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <div class="font-semibold text-ink leading-snug truncate">${escapeHtml(item.description)}</div>
+                  ${item.note ? `<div class="text-xs text-slateink mt-0.5 leading-snug truncate">${escapeHtml(item.note)}</div>` : ''}
+                  <div class="sm:hidden mt-1">
+                    <span
+                      class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md"
+                      style="background:${meta.bg}; color:${meta.color};"
+                    >
+                      ${escapeHtml(cat)}
+                    </span>
+                  </div>
+                </div>
               </div>
             </td>
-            <td class="py-3 px-3 hidden sm:table-cell align-top">
-              <span class="inline-block text-xs px-2 py-0.5 rounded bg-paper border border-borderline text-slateink whitespace-nowrap">
-                ${escapeHtml(item.category || 'Other')}
+            <td class="py-3.5 px-3 hidden sm:table-cell align-middle">
+              <span
+                class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap"
+                style="background:${meta.bg}; color:${meta.color};"
+              >
+                <span class="w-1.5 h-1.5 rounded-full" style="background:${meta.color};"></span>
+                ${escapeHtml(cat)}
               </span>
             </td>
-            <td class="py-3 px-3 text-right font-mono tabular-nums font-medium text-ink whitespace-nowrap align-top">
+            <td class="py-3.5 px-3 text-right font-mono tabular-nums font-semibold text-ink whitespace-nowrap align-middle">
               ${formatCurrency(item.amount)}
             </td>
-            <td class="py-3 pl-2 pr-4 text-right whitespace-nowrap align-top">
-              <div class="inline-flex items-center gap-1 sm:opacity-60 group-hover:opacity-100 transition-opacity">
+            <td class="py-3.5 pl-2 pr-5 text-right whitespace-nowrap align-middle">
+              <div class="inline-flex items-center gap-1 sm:opacity-55 group-hover:opacity-100 transition-opacity">
                 <button
                   type="button"
                   data-edit-id="${escapeHtml(item.id)}"
                   aria-label="Edit entry"
-                  class="p-1.5 text-slateink hover:text-ink rounded hover:bg-borderline/50 transition-colors"
+                  class="p-1.5 text-slateink hover:text-ink rounded-lg hover:bg-surface border border-transparent hover:border-borderline transition-colors"
                   title="Edit"
                 >
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1108,7 +1799,7 @@
                   type="button"
                   data-delete-id="${escapeHtml(item.id)}"
                   aria-label="Delete entry"
-                  class="p-1.5 text-slateink hover:text-maroon rounded hover:bg-maroon-soft transition-colors"
+                  class="p-1.5 text-slateink hover:text-maroon dark:hover:text-red-300 rounded-lg hover:bg-maroon-soft transition-colors"
                   title="Delete"
                 >
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1118,8 +1809,8 @@
               </div>
             </td>
           </tr>
-        `)
-        .join('');
+        `;
+      }).join('');
 
       els.ledgerBody.querySelectorAll('[data-edit-id]').forEach(btn => {
         btn.addEventListener('click', () => openEditModal(btn.getAttribute('data-edit-id')));
@@ -1130,7 +1821,7 @@
     }
 
     // =========================================================
-    // 6. Neon API Operations
+    // 7. Neon API Operations
     // =========================================================
     async function loadLedgerData({ silent = false, attempt = 1 } = {}) {
       if (!state.authenticated) return;
@@ -1207,7 +1898,7 @@
         }
         setSyncStatus('synced', 'Synced');
         renderAll();
-        showToast('Entry added');
+        showToast('Entry recorded');
         return true;
       } catch (err) {
         if (err.status === 401) return false;
@@ -1263,7 +1954,7 @@
     }
 
     // =========================================================
-    // 7. Modals & CSV Export
+    // 8. Modals & CSV Export
     // =========================================================
     function openEditModal(id) {
       const item = state.expenses.find(e => e.id === id);
@@ -1326,8 +2017,10 @@
     }
 
     // =========================================================
-    // 8. Event Listeners
+    // 9. Event Listeners & Keyboard Shortcuts
     // =========================================================
+    els.themeToggleBtn.addEventListener('click', toggleTheme);
+
     els.togglePasscodeBtn.addEventListener('click', () => {
       const isPassword = els.passcodeInput.type === 'password';
       els.passcodeInput.type = isPassword ? 'text' : 'password';
@@ -1342,7 +2035,7 @@
 
       showLockError('');
       els.unlockSubmitBtn.disabled = true;
-      els.unlockSubmitBtn.textContent = 'Unlocking...';
+      els.unlockSubmitBtn.querySelector('span').textContent = 'Unlocking...';
 
       try {
         await apiFetch('/api/auth', {
@@ -1356,11 +2049,11 @@
         renderAll();
         await loadLedgerData();
       } catch (err) {
-        showLockError(err.message || 'Incorrect passcode.');
+        showLockError(err.message || 'Incorrect passcode.', true);
         els.passcodeInput.select();
       } finally {
         els.unlockSubmitBtn.disabled = false;
-        els.unlockSubmitBtn.textContent = 'Unlock Ledger';
+        els.unlockSubmitBtn.querySelector('span').textContent = 'Unlock Ledger';
       }
     });
 
@@ -1435,7 +2128,7 @@
       e.preventDefault();
       const description = els.descInput.value.trim();
       const amount = parseFloat(els.amountInput.value);
-      const category = els.categoryInput.value;
+      const category = state.activeAddCategory || els.categoryInput.value || 'Other';
       const date = els.dateInput.value;
       const note = els.noteInput.value.trim();
 
@@ -1453,9 +2146,23 @@
       }
     });
 
-    // Search & Sort
+    // Search, Clear & Sort
     els.searchInput.addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
+      renderAll();
+    });
+
+    els.clearSearchBtn.addEventListener('click', () => {
+      state.searchQuery = '';
+      els.searchInput.value = '';
+      renderAll();
+      els.searchInput.focus();
+    });
+
+    els.resetFiltersBtn.addEventListener('click', () => {
+      state.searchQuery = '';
+      state.selectedCategory = 'All';
+      els.searchInput.value = '';
       renderAll();
     });
 
@@ -1464,12 +2171,14 @@
       renderAll();
     });
 
-    // Export CSV
     els.exportCsvBtn.addEventListener('click', exportCurrentMonthCSV);
 
     // Edit Modal Events
     els.closeEditModalBtn.addEventListener('click', closeEditModal);
     els.cancelEditBtn.addEventListener('click', closeEditModal);
+    els.editModal.addEventListener('click', (e) => {
+      if (e.target === els.editModal) closeEditModal();
+    });
     els.editExpenseForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = els.editId.value;
@@ -1487,13 +2196,16 @@
 
     // Delete Modal Events
     els.cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+    els.deleteModal.addEventListener('click', (e) => {
+      if (e.target === els.deleteModal) closeDeleteModal();
+    });
     els.confirmDeleteBtn.addEventListener('click', async () => {
       const id = state.pendingDeleteId;
       closeDeleteModal();
       if (id) await deleteExpense(id);
     });
 
-    // Sync & Lock Modal Events
+    // Sync & Vault Modal Events
     els.syncBadge.addEventListener('click', () => {
       els.accountModal.classList.remove('hidden');
     });
@@ -1506,6 +2218,9 @@
     els.doneAccountBtn.addEventListener('click', () => {
       els.accountModal.classList.add('hidden');
     });
+    els.accountModal.addEventListener('click', (e) => {
+      if (e.target === els.accountModal) els.accountModal.classList.add('hidden');
+    });
     els.refreshSyncBtn.addEventListener('click', async () => {
       await loadLedgerData();
       showToast('Synced with Neon');
@@ -1513,22 +2228,33 @@
     els.lockLedgerBtn.addEventListener('click', async () => {
       try {
         await apiFetch('/api/auth', { method: 'DELETE' });
-      } catch {
-        // Ignore network errors while locking locally
-      }
+      } catch {}
       showLockScreen();
     });
 
-    // Close modals on Escape key
+    // Global Keyboard Shortcuts
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeEditModal();
         closeDeleteModal();
         els.accountModal.classList.add('hidden');
+        return;
+      }
+
+      if (!state.authenticated) return;
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+      if (e.key === '/') {
+        e.preventDefault();
+        els.searchInput.focus();
+      } else if (e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        els.descInput.focus();
       }
     });
 
-    // Silent background sync when returning to the tab from another device
+    // Silent background sync on tab return
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && state.authenticated) {
         const elapsedMs = state.lastSyncedAt ? Date.now() - state.lastSyncedAt.getTime() : Infinity;
@@ -1539,7 +2265,7 @@
     });
 
     // =========================================================
-    // 9. App Bootstrap
+    // 10. App Bootstrap
     // =========================================================
     async function initApp() {
       try {
